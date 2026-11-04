@@ -36,6 +36,7 @@
 | `tests/screens/ROADMAP.md` | 页面层路线图 |
 | `src/studio/ROADMAP.md` | Studio 客户端路线图 |
 | `src/provider/ROADMAP.md` | Provider 服务端路线图 |
+| `src/lite/ROADMAP.md` | Lite 端路线图 |
 | `tests/README.md` | 测试体系约定 |
 | `docs/pmd/index.md` | 项目管理文档：当前问题与方案定位 |
 | `docs/ixd/data_screen.md` | 数据页面交互设计 |

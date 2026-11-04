@@ -16,6 +16,7 @@ src/studio/              – Flutter 客户端
   lib/widgets/           – 共享组件（cards / common / dialogs）
   assets/data/           – seed 数据（seed_projects.json）
 src/site/                – React 19 + TypeScript + Vite 展示站
+src/lite/                – React 19 + TypeScript + Vite lite 端（轻量对外消费面）
 docs/                    – 工作文档
   dev-guide/             – 开发指南：用户故事地图与业务线场景（单文件）
 tests/                   – 端到端测试（pytest + xdotool）
