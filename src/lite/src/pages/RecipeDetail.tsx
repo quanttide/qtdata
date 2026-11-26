@@ -15,7 +15,6 @@ export default function RecipeDetail() {
       <p className="liteItemTag">{marketManagement.belongsTo}</p>
       <h1>{marketManagement.name}</h1>
       <p>{marketManagement.summary}</p>
-      <span className="liteBadge">研发中</span>
       <ol className="liteSteps">
         {marketManagement.steps.map((step) => (
           <li key={step}>{step}</li>

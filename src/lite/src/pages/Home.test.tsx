@@ -28,7 +28,6 @@ describe('数据 recipes lite', () => {
 
     expect(screen.getByText('recipes/market-management')).toBeInTheDocument()
     expect(screen.getByText('market-management 营销管理')).toBeInTheDocument()
-    expect(screen.getByText('研发中')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(6)
     expect(marketManagement.steps[0]).toMatch(/可达性探测/)
   })
