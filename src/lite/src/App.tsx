@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
+import RecipeDetail from './pages/RecipeDetail'
 import { ROUTE_PATHS } from './routes'
 import './App.css'
 
@@ -8,6 +9,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path={ROUTE_PATHS.home} element={<Home />} />
+      <Route path={ROUTE_PATHS.recipeItem} element={<RecipeDetail />} />
       <Route path="*" element={<Navigate to={ROUTE_PATHS.home} replace />} />
     </Routes>
   )

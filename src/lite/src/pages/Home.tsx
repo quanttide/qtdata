@@ -1,18 +1,22 @@
-// 首个内容切片：获取麦肯锡官网的营销案例（market-management 营销管理）
-import { dataSolution } from '../data/mckinsey'
+import { Link } from 'react-router-dom'
+import { recipes } from '../data/recipes'
 
 export default function Home() {
   return (
-    <section className="liteCard">
-      <p className="liteTag">{dataSolution.belongsTo}</p>
-      <h1>{dataSolution.name}</h1>
-      <p>{dataSolution.summary}</p>
-      <span className="liteBadge">研发中</span>
-      <ol className="liteSteps">
-        {dataSolution.steps.map((step) => (
-          <li key={step}>{step}</li>
+    <section className="liteList">
+      <h1>Recipes</h1>
+      <p className="liteNote">quanttide-data 领域积累的数据配方，按打包单元上架；点进去看步骤。</p>
+      <ul>
+        {recipes.map((r) => (
+          <li key={r.slug} className="liteItem">
+            <Link to={`/recipes/${r.slug}`}>
+              <p className="liteItemTag">{r.belongsTo}</p>
+              <h2>{r.name}</h2>
+              <p>{r.summary}</p>
+            </Link>
+          </li>
         ))}
-      </ol>
+      </ul>
     </section>
   )
 }

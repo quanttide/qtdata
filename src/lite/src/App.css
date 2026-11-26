@@ -186,3 +186,66 @@
   font-size: 14px;
   line-height: 1.8;
 }
+
+.liteList h1 {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.liteNote {
+  color: #5b6472;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.liteList ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.liteItem a {
+  display: block;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #e6e9f0;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.liteItem h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.liteItem p {
+  color: #5b6472;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.liteItemTag {
+  color: #b25e09;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.liteBack {
+  display: inline-block;
+  color: #10356b;
+  font-size: 14px;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+
+.liteTag {
+  color: #5b6472;
+  font-size: 12px;
+  margin-bottom: 6px;
+  font-family: ui-monospace, monospace;
+}
