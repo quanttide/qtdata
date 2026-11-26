@@ -4,7 +4,7 @@
 
 ## 状态
 
-骨架就位（外壳 + 路由 + 冒烟测试），**首个内容切片待定**，见 [ROADMAP.md](ROADMAP.md)。
+首个内容切片已上架：**获取麦肯锡官网的营销案例**（market-management 营销管理，待分解），见 [ROADMAP.md](ROADMAP.md)。
 
 ## 命令
 

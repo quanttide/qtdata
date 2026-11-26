@@ -1,9 +1,18 @@
-// 首页占位：初始化骨架，首个内容切片随 ROADMAP 定
+// 首个内容切片：获取麦肯锡官网的营销案例（market-management 营销管理）
+import { dataSolution } from '../data/mckinsey'
+
 export default function Home() {
   return (
     <section className="liteCard">
-      <h1>量潮数据 Lite</h1>
-      <p>骨架已就位，首个内容切片待定。</p>
+      <p className="liteTag">{dataSolution.belongsTo}</p>
+      <h1>{dataSolution.name}</h1>
+      <p>{dataSolution.summary}</p>
+      <span className="liteBadge">待分解</span>
+      <ol className="liteSteps">
+        {dataSolution.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
     </section>
   )
 }
