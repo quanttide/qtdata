@@ -16,7 +16,7 @@ describe('首个内容切片：麦肯锡营销案例', () => {
   it('标待分解，步骤如实占位', () => {
     render(<Home />)
 
-    expect(screen.getByText('待分解')).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByText('研发中')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
   })
 })

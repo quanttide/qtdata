@@ -7,7 +7,7 @@ export default function Home() {
       <p className="liteTag">{dataSolution.belongsTo}</p>
       <h1>{dataSolution.name}</h1>
       <p>{dataSolution.summary}</p>
-      <span className="liteBadge">待分解</span>
+      <span className="liteBadge">研发中</span>
       <ol className="liteSteps">
         {dataSolution.steps.map((step) => (
           <li key={step}>{step}</li>
