@@ -59,11 +59,14 @@ describe('我的', () => {
     expect(localStorage.getItem('qtcloud_account_jwt')).toBeNull()
   })
 
-  it('凭证错误直接报错、不重试（服务端 message 字段也能取到）', async () => {
+  it('凭证错误：界面统一「账号或密码错误」，不回显英文原文且不重试', async () => {
     const fetchMock = vi.fn(async () => ({
       ok: false,
       status: 401,
-      json: async () => ({ message: '用户名或密码错误' }),
+      json: async () => ({
+        error: 'invalid_grant',
+        error_description: 'The provided authorization grant is invalid, expired, revoked',
+      }),
     }))
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
@@ -72,7 +75,7 @@ describe('我的', () => {
     })
     fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'wrong' } })
     fireEvent.click(screen.getByRole('button', { name: '登录' }))
-    expect(await screen.findByText('用户名或密码错误')).toBeInTheDocument()
+    expect(await screen.findByText('账号或密码错误')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
