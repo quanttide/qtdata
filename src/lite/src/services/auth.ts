@@ -3,7 +3,7 @@
 // qtcloud_account_jwt——与 qtcloud-auth lite 同一套约定，页面不再各写一份。
 import { AuthClient } from 'quanttide-auth'
 
-export { AuthError } from 'quanttide-auth'
+export { AuthError, WAKING_HINT } from 'quanttide-auth'
 export type { UserInfo } from 'quanttide-auth'
 
 export const authClient = new AuthClient()

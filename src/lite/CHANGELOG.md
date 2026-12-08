@@ -4,6 +4,8 @@
 
 ### Changed
 
+- 升 `quanttide-auth@0.1.0-alpha.3`：唤醒提示改用包提供的 `RetryInfo.hint` 与 `WAKING_HINT`，本地文案删除
+
 - 升 `quanttide-auth@0.1.0-alpha.2`：登录遇网关 502/503/504 时显示「第 n/N 次重试」进度；服务端 401 原因不再被吞成 `HTTP 401`
 
 ### Added
