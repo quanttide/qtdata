@@ -1,5 +1,6 @@
-import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
+import { Link, BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
+import Mine from './pages/Mine'
 import RecipeDetail from './pages/RecipeDetail'
 import { ROUTE_PATHS } from './routes'
 import './App.css'
@@ -10,6 +11,7 @@ export function AppRoutes() {
     <Routes>
       <Route path={ROUTE_PATHS.home} element={<Home />} />
       <Route path={ROUTE_PATHS.recipeItem} element={<RecipeDetail />} />
+      <Route path={ROUTE_PATHS.mine} element={<Mine />} />
       <Route path="*" element={<Navigate to={ROUTE_PATHS.home} replace />} />
     </Routes>
   )
@@ -22,6 +24,9 @@ function App() {
       <div className="liteApp">
         <header className="liteHeader">
           <span className="liteBrand">量潮数据 Lite</span>
+          <Link to={ROUTE_PATHS.mine} className="liteLink">
+            我的
+          </Link>
         </header>
         <main className="liteMain">
           <AppRoutes />
