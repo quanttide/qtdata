@@ -59,11 +59,11 @@ describe('我的', () => {
     expect(localStorage.getItem('qtcloud_account_jwt')).toBeNull()
   })
 
-  it('凭证错误直接报错、不重试', async () => {
+  it('凭证错误直接报错、不重试（服务端 message 字段也能取到）', async () => {
     const fetchMock = vi.fn(async () => ({
       ok: false,
       status: 401,
-      json: async () => ({ error_description: '用户名或密码错误' }),
+      json: async () => ({ message: '用户名或密码错误' }),
     }))
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
@@ -91,11 +91,14 @@ describe('我的', () => {
     await act(async () => {})
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('button', { name: '登录中…' })).toBeDisabled()
+    // onRetry 在等待前回调：首次失败后即提示下一次
+    expect(screen.getByText(/第 2\/3 次重试/)).toBeInTheDocument()
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000)
     })
     expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(screen.getByText(/第 3\/3 次重试/)).toBeInTheDocument()
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000)

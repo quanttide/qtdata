@@ -13,16 +13,22 @@ function LoginForm({ onSuccess }: LoginFormProps) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [hint, setHint] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setLoading(true)
+    setHint(null)
     setError(null)
     try {
-      await authClient.login(username.trim(), password)
+      await authClient.login(username.trim(), password, {
+        onRetry: ({ attempt, retries }) =>
+          setHint(`认证服务正在唤醒（首次访问约 1 分钟），第 ${attempt}/${retries} 次重试…`),
+      })
       onSuccess()
     } catch (err) {
+      setHint(null)
       if (err instanceof AuthError && err.waking) {
         setError('认证服务正在唤醒（首次访问约 1 分钟），请稍后重试')
       } else {
@@ -54,6 +60,7 @@ function LoginForm({ onSuccess }: LoginFormProps) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {hint && <p className="liteNote">{hint}</p>}
         {error && <p className="liteError">{error}</p>}
         <button className="primaryButton" type="submit" disabled={loading}>
           {loading ? '登录中…' : '登录'}

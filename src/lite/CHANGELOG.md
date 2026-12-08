@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 升 `quanttide-auth@0.1.0-alpha.2`：登录遇网关 502/503/504 时显示「第 n/N 次重试」进度；服务端 401 原因不再被吞成 `HTTP 401`
+
 ### Added
 
 - 「我的」页接入量潮账号：未登录显登录表单，已登录显昵称/用户名/邮箱与退出登录；登录接入 npm 包 `quanttide-auth`（`AuthClient` 单例，唤醒重试包内处理），与 qtcloud-auth lite 同一套约定；顶栏加「我的」入口
