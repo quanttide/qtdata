@@ -1,9 +1,4 @@
-// 身份云客户端统一入口：quanttide-auth toolkit 包（登录/token 存储/账号信息）。
-// baseUrl 由包内默认逻辑读取 VITE_QTCLOUD_AUTH_BASE_URL，token 存 localStorage 键
-// qtcloud_account_jwt——与 qtcloud-auth lite 同一套约定，页面不再各写一份。
-import { AuthClient } from 'quanttide-auth'
-
-export { AuthError, WAKING_HINT } from 'quanttide-auth'
-export type { UserInfo } from 'quanttide-auth'
-
-export const authClient = new AuthClient()
+// 身份云客户端：登录态与账号信息走 react-quanttide-auth（内部即 quanttide-auth 的 AuthClient），
+// 这里不再自建服务层——「我的」页只用 useAuth。
+export { AuthError, WAKING_HINT } from 'react-quanttide-auth'
+export type { UserInfo } from 'react-quanttide-auth'

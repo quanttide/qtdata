@@ -1,15 +1,12 @@
 // 我的：未登录显示登录表单，已登录显示账号信息与退出。
-// 登录接入 quanttide-auth 包（唤醒重试在包内：502/503/504 自动重试 3 次 × 3 秒），
-// 与 qtcloud-auth lite 同一套约定——页面只处理最终结果，不各写重试循环。
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { AuthError, WAKING_HINT, authClient, type UserInfo } from '../services/auth'
-
-interface LoginFormProps {
-  onSuccess: () => void
-}
+// 登录态来自 react-quanttide-auth（内部即 quanttide-auth：唤醒重试、失败语义、token 存储都在包里），
+// 页面只负责展示，不再自己持有 token 或调 /userinfo。
+import { useState, type FormEvent } from 'react'
+import { AuthError, WAKING_HINT, useAuth } from 'react-quanttide-auth'
 
 // 登录表单：账号（手机号/邮箱/用户名）+ 密码
-function LoginForm({ onSuccess }: LoginFormProps) {
+function LoginForm() {
+  const { login } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -22,11 +19,10 @@ function LoginForm({ onSuccess }: LoginFormProps) {
     setHint(null)
     setError(null)
     try {
-      await authClient.login(username.trim(), password, {
+      await login(username.trim(), password, {
         // 唤醒提示口径由包提供（hint 已含「第 n/N 次」），页面不自写文案
         onRetry: ({ hint }) => setHint(hint),
       })
-      onSuccess()
     } catch (err) {
       setHint(null)
       if (err instanceof AuthError && err.waking) {
@@ -70,56 +66,23 @@ function LoginForm({ onSuccess }: LoginFormProps) {
   )
 }
 
-interface AccountInfoProps {
-  token: string
-  onLogout: () => void
-}
-
 // 账号信息：昵称/用户名/邮箱，底部退出登录
-function AccountInfo({ token, onLogout }: AccountInfoProps) {
-  const [info, setInfo] = useState<UserInfo | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+function AccountInfo() {
+  const { info, infoError, logout, reload } = useAuth()
 
-  // 状态只在 promise 回调里更新：effect 体内同步 setState 会触发级联渲染
-  const load = useCallback((): Promise<void> => {
-    return authClient.fetchUserInfo().then(
-      (next) => {
-        setInfo(next)
-        setError(null)
-        setLoading(false)
-      },
-      () => {
-        setError('加载账号信息失败，请稍后重试')
-        setLoading(false)
-      },
-    )
-  }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load, token])
-
-  if (loading) {
-    return <p className="liteNote">加载中…</p>
-  }
-
-  if (error) {
+  if (infoError) {
     return (
       <section className="mineCard">
-        <p className="liteError">{error}</p>
-        <button
-          type="button"
-          className="primaryButton"
-          onClick={() => {
-            setLoading(true)
-            void load()
-          }}
-        >
+        <p className="liteError">{infoError}</p>
+        <button type="button" className="primaryButton" onClick={() => void reload()}>
           重试
         </button>
       </section>
     )
+  }
+
+  if (!info) {
+    return <p className="liteNote">加载中…</p>
   }
 
   const value = (text: string) => (text === '' ? '-' : text)
@@ -130,38 +93,28 @@ function AccountInfo({ token, onLogout }: AccountInfoProps) {
       <dl className="accountList">
         <div className="accountRow">
           <dt>昵称</dt>
-          <dd>{value(info?.nickname ?? '')}</dd>
+          <dd>{value(info.nickname)}</dd>
         </div>
         <div className="accountRow">
           <dt>用户名</dt>
-          <dd>{value(info?.username ?? '')}</dd>
+          <dd>{value(info.username)}</dd>
         </div>
         <div className="accountRow">
           <dt>邮箱</dt>
-          <dd>{value(info?.email ?? '')}</dd>
+          <dd>{value(info.email)}</dd>
         </div>
       </dl>
-      <button type="button" className="secondaryButton" onClick={onLogout}>
+      <button type="button" className="secondaryButton" onClick={logout}>
         退出登录
       </button>
     </section>
   )
 }
 
-// 我的：按本地是否有 token 分两种形态
+// 我的：按登录态分两种形态
 function Mine() {
-  const [token, setToken] = useState<string | null>(() => authClient.token())
-
-  if (!token) {
-    return <LoginForm onSuccess={() => setToken(authClient.token())} />
-  }
-
-  const logout = () => {
-    authClient.logout()
-    setToken(null)
-  }
-
-  return <AccountInfo token={token} onLogout={logout} />
+  const { token } = useAuth()
+  return token ? <AccountInfo /> : <LoginForm />
 }
 
 export default Mine

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- 登录态改用 `react-quanttide-auth@0.1.0-alpha.1`（`AuthProvider` + `useAuth`）：App 外壳包 Provider，「我的」页登录/账号信息/退出/重试全部走同一份登录态，页面不再自己持有 token 或调 `/userinfo`
+- 核心包升 `quanttide-auth@0.1.0-alpha.5`：token 存储键统一为 `quanttide-auth-jwt`
+- `services/auth.ts` 只剩类型与常量转发（不再自建服务层）
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed

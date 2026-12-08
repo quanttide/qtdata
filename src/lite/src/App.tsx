@@ -1,4 +1,5 @@
 import { Link, BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from 'react-quanttide-auth'
 import Home from './pages/Home'
 import Mine from './pages/Mine'
 import RecipeDetail from './pages/RecipeDetail'
@@ -17,22 +18,24 @@ export function AppRoutes() {
   )
 }
 
-// 外壳：只留品牌，无导航菜单、无配置——lite 惯例
+// 外壳：只留品牌，无导航菜单、无配置——lite 惯例；登录态由 AuthProvider 全站提供
 function App() {
   return (
-    <BrowserRouter>
-      <div className="liteApp">
-        <header className="liteHeader">
-          <span className="liteBrand">量潮数据 Lite</span>
-          <Link to={ROUTE_PATHS.mine} className="liteLink">
-            我的
-          </Link>
-        </header>
-        <main className="liteMain">
-          <AppRoutes />
-        </main>
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="liteApp">
+          <header className="liteHeader">
+            <span className="liteBrand">量潮数据 Lite</span>
+            <Link to={ROUTE_PATHS.mine} className="liteLink">
+              我的
+            </Link>
+          </header>
+          <main className="liteMain">
+            <AppRoutes />
+          </main>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 

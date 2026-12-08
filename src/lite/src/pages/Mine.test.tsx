@@ -41,7 +41,7 @@ describe('我的', () => {
   })
 
   it('已登录渲染账号信息与退出登录', async () => {
-    localStorage.setItem('qtcloud_account_jwt', 'fake-token')
+    localStorage.setItem('quanttide-auth-jwt', 'fake-token')
     stubUserInfo()
     render(<App />)
     expect(await screen.findByText('量潮同学')).toBeInTheDocument()
@@ -51,12 +51,12 @@ describe('我的', () => {
   })
 
   it('退出登录后回到登录表单并清掉 token', async () => {
-    localStorage.setItem('qtcloud_account_jwt', 'fake-token')
+    localStorage.setItem('quanttide-auth-jwt', 'fake-token')
     stubUserInfo()
     render(<App />)
     fireEvent.click(await screen.findByRole('button', { name: '退出登录' }))
     expect(await screen.findByRole('button', { name: '登录' })).toBeInTheDocument()
-    expect(localStorage.getItem('qtcloud_account_jwt')).toBeNull()
+    expect(localStorage.getItem('quanttide-auth-jwt')).toBeNull()
   })
 
   it('凭证错误：界面统一「账号或密码错误」，不回显英文原文且不重试', async () => {
