@@ -1,7 +1,15 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from './App'
+import { resetContentForTest, setContentForTest } from './services/content'
+import { recipesFixture } from './test/content'
+
+// 内容已在内存，闸门不发请求：这些用例只看外壳
+beforeEach(() => {
+  resetContentForTest()
+  setContentForTest(recipesFixture)
+})
 
 // 冒烟：首页渲染品牌，未知路径回首页，无导航菜单
 describe('页面渲染冒烟', () => {
@@ -25,4 +33,7 @@ describe('页面渲染冒烟', () => {
   })
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  resetContentForTest()
+})

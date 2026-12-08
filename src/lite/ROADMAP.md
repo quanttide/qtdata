@@ -1,17 +1,14 @@
 # qtdata-lite 路线图
 
-## 当前状态（2026-11-02）
+## 当前状态（2026-12-08）
 
-初始化完成：按 qtclass lite 惯例落骨架（外壳 + 路由 + 冒烟测试 + 部署工作流），首个内容切片待定。
+壳化完成：配方内容全部由 provider 的 `GET /content` 下发（`services/content.ts` + `components/ContentGate.tsx`），页面改函数取数，仓内不再有配方数据文件。首个内容切片已上架并线上运行。
 
 ## 下一步
 
-- [ ] 定首个内容切片：lite 承载 qtdata 的哪一面（对外交付消费面），随首个业务场景定
-- [ ] 首次发布前置（随首次发布做，不提前建）：
-  - OSS 桶 `qtdata-lite`（静态托管 index.html/404.html、ACL public-read）
-  - 域名 `lite.data.quanttide.com`（CNAME + 证书，照 qtclass lite 惯例）
-  - 仓库 secrets `ALIYUN_ACCESS_KEY_ID/SECRET`（qtdata 仓现有 deploy-studio 已用同名 secrets，应已具备）
-- [ ] 首个 `lite/v0.1.0` tag 发布并线上复核
+- [ ] 第二条配方：改 provider 的 `recipes.json` 发一版，验证 lite 不重部署即可见（壳化的验收动作）
+- [ ] 详情页的动作区（现在只有步骤列表）：步骤可否带命令/截图，等第一条真实跑通后定
+- [ ] 未登录时的配方可见性：现在全公开，是否区分免费/付费随业务口径定
 
 ## 边界
 

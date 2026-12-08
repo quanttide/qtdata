@@ -1,5 +1,6 @@
 import { Link, BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from 'react-quanttide-auth'
+import ContentGate from './components/ContentGate'
 import Home from './pages/Home'
 import Mine from './pages/Mine'
 import RecipeDetail from './pages/RecipeDetail'
@@ -31,7 +32,9 @@ function App() {
             </Link>
           </header>
           <main className="liteMain">
-            <AppRoutes />
+            <ContentGate>
+              <AppRoutes />
+            </ContentGate>
           </main>
         </div>
       </BrowserRouter>

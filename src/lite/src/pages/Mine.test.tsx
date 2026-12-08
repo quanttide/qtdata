@@ -2,6 +2,8 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { act, render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
+import { resetContentForTest, setContentForTest } from '../services/content'
+import { recipesFixture } from '../test/content'
 
 const USERINFO = {
   sub: 'u-1',
@@ -24,10 +26,14 @@ function stubUserInfo() {
 beforeEach(() => {
   localStorage.clear()
   window.history.pushState({}, '', '/mine')
+  // 内容预置进内存：闸门不发请求，fetch 调用次数只反映认证请求
+  resetContentForTest()
+  setContentForTest(recipesFixture)
 })
 
 afterEach(() => {
   cleanup()
+  resetContentForTest()
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })

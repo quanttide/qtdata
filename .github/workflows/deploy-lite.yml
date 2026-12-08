@@ -33,11 +33,12 @@ jobs:
         working-directory: src/lite
         run: npm ci
 
-      # 认证服务地址在构建期注入（VITE_* 前缀才进产物）
+      # 认证服务与内容服务地址在构建期注入（VITE_* 前缀才进产物）；内容来自 qtdata-provider 的 /content
       - name: Build
         working-directory: src/lite
         env:
           VITE_QTCLOUD_AUTH_BASE_URL: ${{ vars.QTCLOUD_AUTH_BASE_URL }}
+          VITE_QTDATA_API_BASE_URL: ${{ vars.QTDATA_API_BASE_URL }}
         run: npm run build
 
       - name: Setup ossutil

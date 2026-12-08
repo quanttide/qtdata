@@ -1,22 +1,22 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { findRecipe, marketManagement } from '../data/recipes'
+import { getRecipe } from '../services/content'
 
 export default function RecipeDetail() {
   const { slug } = useParams()
-  const meta = slug ? findRecipe(slug) : undefined
-  if (!meta || meta.slug !== 'market-management') return <Navigate to="/" replace />
+  const recipe = slug ? getRecipe(slug) : undefined
+  if (!recipe) return <Navigate to="/" replace />
 
   return (
     <section className="liteCard">
       <Link to="/" className="liteBack">
         ← Recipes
       </Link>
-      <p className="liteTag">recipes/market-management</p>
-      <p className="liteItemTag">{marketManagement.belongsTo}</p>
-      <h1>{marketManagement.name}</h1>
-      <p>{marketManagement.summary}</p>
+      <p className="liteTag">recipes/{recipe.slug}</p>
+      <p className="liteItemTag">{recipe.belongsTo}</p>
+      <h1>{recipe.name}</h1>
+      <p>{recipe.summary}</p>
       <ol className="liteSteps">
-        {marketManagement.steps.map((step) => (
+        {recipe.steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>

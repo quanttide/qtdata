@@ -1,9 +1,10 @@
 import '@testing-library/jest-dom/vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { AppRoutes } from '../App'
-import { recipes, marketManagement } from '../data/recipes'
+import { resetContentForTest, setContentForTest } from '../services/content'
+import { recipesFixture } from '../test/content'
 
 function renderAt(path: string) {
   return render(
@@ -13,12 +14,16 @@ function renderAt(path: string) {
   )
 }
 
+beforeEach(() => {
+  resetContentForTest()
+  setContentForTest(recipesFixture)
+})
+
 describe('数据 recipes lite', () => {
   it('首页是 recipes 列表，营销管理是其中一个打包单元', () => {
     renderAt('/')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
-    expect(recipes.map((r) => r.slug)).toEqual(['market-management'])
     const link = screen.getByRole('link', { name: /获取麦肯锡官网的营销案例/ })
     expect(link).toHaveAttribute('href', '/recipes/market-management')
   })
@@ -29,7 +34,7 @@ describe('数据 recipes lite', () => {
     expect(screen.getByText('recipes/market-management')).toBeInTheDocument()
     expect(screen.getByText('market-management 营销管理')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(6)
-    expect(marketManagement.steps[0]).toMatch(/可达性探测/)
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/可达性探测/)
   })
 
   it('未知配方回首页', () => {

@@ -4,6 +4,21 @@
 
 ### Changed
 
+- 升 `quanttide-auth@0.1.0-alpha.6` / `react-quanttide-auth@0.1.0-alpha.2`（注册与报错本地化归包）
+
+## [0.1.3] - 2026-12-08
+
+### Added
+
+- 接入 qtdata-provider：新增 `services/content.ts`（装载 / 重试 / 版本闸门 / 按 slug 取配方）与 `components/ContentGate.tsx`（骨架 / 失败重试 / 504「内容服务正在唤醒」），`App.tsx` 把路由包进闸门
+- `models/recipe.ts`：配方模型（slug / name / belongsTo / summary / status / steps），与 provider 载荷字段一致
+- 测试：`services/content.test.ts`（7 例）、`components/ContentGate.test.tsx`（4 例）；夹具 `src/test/content.ts` 直接 import provider 的 `recipes.json`，内容变更时断言随 provider 一起更新
+
+### Changed
+
+- `Home` 与 `RecipeDetail` 改函数取数（`allRecipes` / `getRecipe`），详情页不再写死 `market-management`
+- 移除 `src/data/recipes.ts`：配方数据搬去 provider，本端只留壳
+- `deploy-lite.yml` 注入 `VITE_QTDATA_API_BASE_URL`（repo var 指向 `https://api.quanttide.com/qtdata`）
 - 登录态改用 `react-quanttide-auth@0.1.0-alpha.1`（`AuthProvider` + `useAuth`）：App 外壳包 Provider，「我的」页登录/账号信息/退出/重试全部走同一份登录态，页面不再自己持有 token 或调 `/userinfo`
 - 核心包升 `quanttide-auth@0.1.0-alpha.5`：token 存储键统一为 `quanttide-auth-jwt`
 - `services/auth.ts` 只剩类型与常量转发（不再自建服务层）
