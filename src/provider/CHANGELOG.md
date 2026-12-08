@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- `GET /content`：Lite 内容载荷一次下发（`{"version":1,"recipes":[…]}`）。数据在 `internal/content/data/recipes.json`，`go:embed` 原样下发，不经 store、无写端点；与 qtclass provider 同形，改内容 = 改 JSON 再发一版
+- `internal/middleware`：CORS（回显 Origin、允许 Authorization、`OPTIONS` 204），供跨源的 Lite 直连
+- `cmd/server`：路由组装提为 `buildRouter(st)`，内容路由与三个 CRUD 资源同处注册，CORS 包在最外层
+
+### 文档
+
+- `docs/api-references/content.md`：载荷字段、状态码、跨域、加一条配方的流程；接口参考总表与 README 路由表同步
+- `docs/dev-guide/index.md`：目录落位加 `content/` 与 `middleware/`，服务边界由「只做资源存取」改为「资源存取 + 内容只读下发」
+
 文档重组：`docs/` 按 user-guide / dev-guide / api-references 三类收拢，原 `docs/usage.md` 与根部 `ROADMAP.md` 拆入其中。
 
 ### Changed

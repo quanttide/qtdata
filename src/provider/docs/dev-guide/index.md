@@ -6,15 +6,18 @@
 
 ```text
 src/provider/
-├── cmd/server/main.go        装配：config → store → mux → 路由注册 → 日志 → 优雅关闭
+├── cmd/server/main.go        装配：config → store → mux（buildRouter）→ 日志 → CORS → 优雅关闭
 ├── internal/
 │   ├── api/
 │   │   ├── handler.go        健康检查
+│   │   ├── content.go        内容下发：GET /content（仓内自持字节原样写出）
 │   │   ├── resource.go       三资源共用的泛型 resource[T]（list / get / create / update / delete）
 │   │   ├── dataset.go        数据集：集合名、校验、时间维护、路由注册
 │   │   ├── project.go        项目：同上
 │   │   ├── task.go           任务：同上
 │   │   └── response.go       WriteJSON / WriteError 与错误响应体
+│   ├── middleware/cors.go    跨域：回显 Origin、允许 Authorization、OPTIONS 204
+│   ├── content/              仓内自持内容：content.go（装配 + 版本号）、data/recipes.json
 │   ├── model/                资源模型（project.go / task.go / qtdata_dataset.go）
 │   ├── store/store.go        Store 接口、Config、按 driver 分派
 │   ├── store/filestore.go    file 驱动：一集合一 JSON 文件
@@ -56,7 +59,7 @@ src/provider/
 
 ## 服务边界
 
-本服务只做资源存取，做三件事的持久化：数据集、项目、任务。
+本服务做两类事：一类是资源存取，另一类是仓内自持内容的只读下发。资源存取管三件事的持久化：数据集、项目、任务。内容下发（`GET /content`）走 `internal/content` 的 `go:embed` 字节，不碰 store、无写端点——数据在仓里，改内容 = 改 JSON 再发一版。
 
 数据处理的流程语义不在这里。`data/roadmap/qtcloud-data/spec.md` 把流程分两层——`blueprint.steps`（流程规格，设计态）与 `pipeline.states`（可执行状态机，实现态）——两层都在 CLI 侧：`src/cli/src/stage/design.rs`、`stage/implement.rs` 生成与投影，`stage/process.rs` 消费 `pipeline.states` 在本地跑状态机。所以"流程状态流转与进度追踪"由 CLI 的 `process` 命令承担，不是本服务的端点。
 

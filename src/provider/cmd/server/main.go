@@ -11,6 +11,8 @@ import (
 
 	"github.com/quanttide/qtdata-provider/internal/api"
 	"github.com/quanttide/qtdata-provider/internal/config"
+	"github.com/quanttide/qtdata-provider/internal/content"
+	"github.com/quanttide/qtdata-provider/internal/middleware"
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
 
@@ -37,15 +39,7 @@ func main() {
 	defer st.Close()
 	slog.Info("store initialized", "driver", cfg.Store.Driver, "path", cfg.Store.Path)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", api.Health)
-
-	// 领域路由注册点
-	api.RegisterDatasetRoutes(mux, st)
-	api.RegisterProjectRoutes(mux, st)
-	api.RegisterTaskRoutes(mux, st)
-
-	handler := loggingMiddleware(mux)
+	handler := middleware.WithCORS(loggingMiddleware(buildRouter(st)))
 
 	srv := &http.Server{Addr: cfg.Server.Addr, Handler: handler}
 
@@ -65,6 +59,23 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	srv.Shutdown(ctx)
+}
+
+// buildRouter 组装路由：健康检查 + 仓内自持内容下发 + 三个领域资源的 CRUD。
+// 内容（/content）走 go:embed 只读下发，不经 store；CRUD 走 store 落盘。
+func buildRouter(st store.Store) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", api.Health)
+
+	// 内容（仓内自持，随 provider 版本走）
+	api.RegisterContentRoutes(mux, content.ContentJSON())
+
+	// 领域路由注册点
+	api.RegisterDatasetRoutes(mux, st)
+	api.RegisterProjectRoutes(mux, st)
+	api.RegisterTaskRoutes(mux, st)
+
+	return mux
 }
 
 func setupLogger(lc config.LogConfig) {

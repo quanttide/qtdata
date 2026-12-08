@@ -1,0 +1,47 @@
+# 内容下发
+
+`GET /content` 一次下发数据 Lite 需要的全部内容：配方注册表（目录、归属、摘要、状态与六步实做方案同址）。
+
+数据来自仓内文件 `internal/content/data/recipes.json`，经 `go:embed` 原样下发，不经 store、不落盘、不改写。改内容的方式是改 JSON 再发一版 provider，Lite 不用重新部署。
+
+## 载荷
+
+```json
+{
+  "version": 1,
+  "recipes": [
+    {
+      "slug": "market-management",
+      "name": "获取麦肯锡官网的营销案例",
+      "belongsTo": "market-management 营销管理",
+      "summary": "从麦肯锡官网采集营销案例，沉淀为营销管理的外部对标素材。",
+      "status": "wip",
+      "steps": ["可达性探测：……", "反爬头：……"]
+    }
+  ]
+}
+```
+
+| 字段 | 说明 |
+|:-----|:-----|
+| `version` | 载荷契约版本，当前 `1`。Lite 不认识的版本给提示，不猜字段 |
+| `recipes[].slug` | 详情路由的唯一键（Lite 走 `/recipes/<slug>`） |
+| `recipes[].belongsTo` | 所属打包单元，如 `market-management 营销管理` |
+| `recipes[].status` | `wip`（研发中）/ `live` |
+| `recipes[].steps` | 实做方案，按顺序的一串动作说明 |
+
+## 响应
+
+| 场景 | 状态码 | 响应体 |
+|:-----|:-------|:-------|
+| 正常 | `200` | 上面的载荷，`Content-Type: application/json; charset=utf-8` |
+
+内容端点在启动时装配好就固定，运行期不会失败，没有 5xx 分支；要换内容就发新版本。
+
+## 跨域
+
+允许浏览器直连（Lite 与 API 不同源）：回显 `Origin`，允许 `Authorization` 头，`OPTIONS` 预检返回 `204`。CORS 只是浏览器同源策略的配套，鉴权仍靠 JWT。
+
+## 加一条配方
+
+改 `internal/content/data/recipes.json` 追加一条记录（`slug` 唯一、`steps` 非空），跑 `go test ./internal/content/`，发一版 provider。不改代码。

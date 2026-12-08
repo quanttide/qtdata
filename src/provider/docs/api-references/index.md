@@ -1,12 +1,13 @@
 # 接口参考
 
-三个资源共用一套写法：集合路径支持 `GET` 列表与 `POST` 创建，`/{id}` 支持 `GET` / `PUT` / `DELETE`。一份资源一篇：[数据集](datasets.md)、[项目](projects.md)、[任务](tasks.md)。
+三个资源共用一套写法：集合路径支持 `GET` 列表与 `POST` 创建，`/{id}` 支持 `GET` / `PUT` / `DELETE`。一份资源一篇：[数据集](datasets.md)、[项目](projects.md)、[任务](tasks.md)。内容下发单独一篇：[内容](content.md)。
 
 ## 路径
 
 | 方法 | 路径 | 说明 |
 |:-----|:-----|:-----|
 | GET | `/health` | 健康检查，返回 `{"status":"ok"}` |
+| GET | `/content` | Lite 内容载荷：配方注册表 + `version`，仓内自持只读下发 |
 | GET | `/api/v1/qtdata/datasets` | 数据集列表，返回数组 |
 | POST | `/api/v1/qtdata/datasets` | 创建数据集 |
 | GET | `/api/v1/qtdata/datasets/{id}` | 数据集详情 |
