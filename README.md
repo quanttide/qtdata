@@ -10,7 +10,8 @@ src/cli/                 – Rust CLI：blueprint/scope/quotation/delivery 四�
   ROADMAP.md             – 四阶段路线
 src/provider/            – Go 服务端（qtdata-provider）
   cmd/server/            – 服务装配（config / store / 路由 / 优雅关闭）
-  internal/              – api（三资源 CRUD）/ config / model / store / version
+  internal/              – api（三资源 CRUD + 内容下发）/ content / config / middleware / model / store / version
+  manifests/terraform/   – 部署 IaC（FC 3.0 容器函数 qtdata-prod）
 src/studio/              – Flutter 客户端
   lib/screens/tabs/      – 详情页 5 Tab（总览/数据/项目/商务/资产）
   lib/widgets/           – 共享组件（cards / common / dialogs）
@@ -32,6 +33,7 @@ scripts/                 – 运行脚本（run-studio-linux.sh）
 | 文档 | 用途 |
 |------|------|
 | [STATUS.md](./STATUS.md) | 仓库快照：业务定位、组件进度、战略差距、ROADMAP 进度 |
+| `manifests/terraform/README.md` | provider 部署选型与 IaC 范围 |
 | [AGENTS.md](./AGENTS.md) | 工作纪律与沟通原则 |
 | `src/{cli,provider,studio,site}/ROADMAP.md` | 各组件路线图 |
 | `docs/dev-guide/index.md` | 业务线拆解（用户故事地图与五篇场景，需求来源） |
