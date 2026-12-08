@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [provider/v0.2.0] - 2026-12-08
+## [provider/v0.1.1] - 2026-12-08
 
 ### Added
 
