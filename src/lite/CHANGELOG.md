@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- 升 `quanttide-auth@0.1.0-alpha.4`：登录凭证错误统一提示「账号或密码错误」，不再显示服务端英文 OAuth 原文
+
 ## [0.1.1] - 2026-12-08
 
 ### Added
@@ -8,7 +14,6 @@
 
 ### Changed
 
-- 升 `quanttide-auth@0.1.0-alpha.4`：登录凭证错误统一提示「账号或密码错误」，不再显示服务端英文 OAuth 原文
 - 升 `quanttide-auth@0.1.0-alpha.3`：唤醒提示改用包提供的 `RetryInfo.hint` 与 `WAKING_HINT`，本地文案删除
 - 升 `quanttide-auth@0.1.0-alpha.2`：登录遇网关 502/503/504 时显示「第 n/N 次重试」进度；服务端 401 原因不再被吞成 `HTTP 401`
 
