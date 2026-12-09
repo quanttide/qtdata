@@ -21,6 +21,11 @@
 ### 部署
 
 - `manifests/terraform`：FC 环境变量补 `QTDATA_API_BASE_URL` 与 `QTDATA_API_TOKEN`（变量 `api_token`，空则不鉴权）
+- API 网关补五支路由：`/qtdata/api/v1/qtdata/recipe-claims`（GET/POST）、`/all`、`/{id}`、`/{id}/acceptance`（PUT），均透传 `Authorization`
+
+### 版本
+
+- `provider/v0.0.1` 标签改标为 `provider/v0.1.0`：原标签落在 2026-05-14 的 FastAPI 版提交上，与 CHANGELOG 记录的 v0.1.0（Go 重写，2026-09-24）对不上；现指向 `8d77507`，序列回到 `0.1.0 → 0.1.1 → 0.1.2`
 
 ## [provider/v0.1.1] - 2026-12-08
 
