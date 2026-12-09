@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [provider/v0.1.3] - 2026-12-09
+
+删掉机器令牌那一层：验证结论归量潮数据云，qtdata 不再接收写入。
+
+### 移除
+
+- `PUT /api/v1/qtdata/recipe-claims/{id}/acceptance`（写验证结论）、`GET /api/v1/qtdata/recipe-claims/all`（全量台账）
+- `QTDATA_API_TOKEN` 配置与令牌守卫、terraform 变量 `api_token`
+- 认领记录上的 `marks` / `history` / 派生 `verified` / `progress` 字段
+
 ## [provider/v0.1.2] - 2026-12-09
 
 配方契约化落地，并把验证职责归位到量潮数据云。
