@@ -1,22 +1,52 @@
 import '@testing-library/jest-dom/vitest'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthProvider } from 'react-quanttide-auth'
 import { AppRoutes } from '../App'
 import { resetContentForTest, setContentForTest } from '../services/content'
+import { ClaimProvider } from '../services/claimContext'
 import { recipesFixture } from '../test/content'
+
+// 认领名单与身份都走后端：这里只桩住这两类请求，内容走真实夹具
+function stubFetch(claims: unknown[] = []) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      const path = String(url)
+      if (path.endsWith('/userinfo')) {
+        return { ok: true, status: 200, json: async () => ({ sub: 'sub-1', username: 'u' }) }
+      }
+      if (path.includes('/recipe-claims')) {
+        return { ok: true, status: 200, json: async () => ({ claims }) }
+      }
+      throw new Error(`未预期的请求：${path}`)
+    }),
+  )
+}
 
 function renderAt(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
-    </MemoryRouter>,
+    <AuthProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <ClaimProvider>
+          <AppRoutes />
+        </ClaimProvider>
+      </MemoryRouter>
+    </AuthProvider>,
   )
 }
 
 beforeEach(() => {
+  localStorage.clear()
   resetContentForTest()
   setContentForTest(recipesFixture)
+  stubFetch()
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
 })
 
 describe('数据 recipes lite', () => {
@@ -44,7 +74,9 @@ describe('数据 recipes lite', () => {
     const acceptance = screen.getByRole('heading', { level: 2, name: '验收标准' }).parentElement!
     expect(acceptance.querySelectorAll('li').length).toBeGreaterThanOrEqual(5)
     expect(acceptance).toHaveTextContent(/怎么判/)
-    expect(acceptance).toHaveTextContent(/留证据/)
+    // 结论只读：给的是「谁验的 / 什么时候 / 证据」，不给人勾选
+    expect(acceptance).toHaveTextContent(/认领后由量潮数据云验证/)
+    expect(acceptance.querySelectorAll('input')).toHaveLength(0)
   })
 
   it('未知配方回首页', () => {

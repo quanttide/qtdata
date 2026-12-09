@@ -16,8 +16,9 @@
 | — | `/api/v1/qtdata/projects`、`/api/v1/qtdata/tasks` | 同上五个动作 |
 | GET | `/api/v1/qtdata/recipe-claims` | 全部认领（台账） |
 | POST | `/api/v1/qtdata/recipe-claims` | 认领一份配方，带本单三个槽位 |
+| GET | `/api/v1/qtdata/recipe-claims/all` | 全部认领（机器令牌） |
 | GET | `/api/v1/qtdata/recipe-claims/{id}` | 单条认领 |
-| PUT | `/api/v1/qtdata/recipe-claims/{id}/acceptance` | 落一条判定（必须带证据） |
+| PUT | `/api/v1/qtdata/recipe-claims/{id}/acceptance` | 写入验证结论（机器令牌，必须带证据） |
 
 ## 状态码
 

@@ -9,6 +9,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+
 	"github.com/quanttide/qtdata-provider/internal/api"
 	"github.com/quanttide/qtdata-provider/internal/config"
 	"github.com/quanttide/qtdata-provider/internal/content"
@@ -39,7 +41,7 @@ func main() {
 	defer st.Close()
 	slog.Info("store initialized", "driver", cfg.Store.Driver, "path", cfg.Store.Path)
 
-	handler := middleware.WithCORS(loggingMiddleware(buildRouter(st)))
+	handler := middleware.WithCORS(loggingMiddleware(buildRouter(st, cfg)))
 
 	srv := &http.Server{Addr: cfg.Server.Addr, Handler: handler}
 
@@ -63,7 +65,7 @@ func main() {
 
 // buildRouter 组装路由：健康检查 + 仓内自持内容下发 + 三个领域资源的 CRUD。
 // 内容（/content）走 go:embed 只读下发，不经 store；CRUD 走 store 落盘。
-func buildRouter(st store.Store) *http.ServeMux {
+func buildRouter(st store.Store, cfg *config.Config) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", api.Health)
 
@@ -72,7 +74,8 @@ func buildRouter(st store.Store) *http.ServeMux {
 
 	// 领域路由注册点
 	api.RegisterDatasetRoutes(mux, st)
-	api.RegisterRecipeClaimRoutes(mux, st, api.NewRecipeLister())
+	claims := api.NewRecipeClaimHandler(st, identity.New(cfg.AuthBase()), api.NewRecipeCatalog(), cfg.Server.APIToken)
+	api.RegisterRecipeClaimRoutes(mux, claims)
 	api.RegisterProjectRoutes(mux, st)
 	api.RegisterTaskRoutes(mux, st)
 

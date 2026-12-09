@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
@@ -17,6 +18,10 @@ type Config struct {
 
 type ServerConfig struct {
 	Addr string `json:"addr"`
+	// APIBaseURL API 网关基址，派生身份云上游：<base>/qtcloud-auth。
+	APIBaseURL string `json:"api_base_url"`
+	// APIToken 机器接口令牌（验证结论写入、台账读取）；为空不鉴权。
+	APIToken string `json:"api_token"`
 }
 
 type LogConfig struct {
@@ -28,7 +33,10 @@ type LogConfig struct {
 // 环境变量优先读 QTDATA_ 前缀，其次无前缀旧名。
 func Load(path string) (*Config, error) {
 	cfg := &Config{
-		Server: ServerConfig{Addr: ":8000"},
+		Server: ServerConfig{
+			Addr:       ":8000",
+			APIBaseURL: "https://api.quanttide.com",
+		},
 		Store: store.Config{
 			Driver: "file",
 			Path:   "data",
@@ -47,6 +55,8 @@ func Load(path string) (*Config, error) {
 	}
 
 	cfg.Server.Addr = env("QTDATA_ADDR", "ADDR", cfg.Server.Addr)
+	cfg.Server.APIBaseURL = env("QTDATA_API_BASE_URL", "API_BASE_URL", cfg.Server.APIBaseURL)
+	cfg.Server.APIToken = env("QTDATA_API_TOKEN", "API_TOKEN", cfg.Server.APIToken)
 	cfg.Store.Driver = env("QTDATA_STORE_DRIVER", "STORE_DRIVER", cfg.Store.Driver)
 	cfg.Store.Path = env("QTDATA_STORE_PATH", "STORE_PATH", cfg.Store.Path)
 	cfg.Log.Level = env("QTDATA_LOG_LEVEL", "LOG_LEVEL", cfg.Log.Level)
@@ -64,4 +74,9 @@ func env(key, legacyKey, def string) string {
 		return v
 	}
 	return def
+}
+
+// AuthBase 身份云基址（qtcloud-auth）。认领人一律回查身份云，客户端不传用户 id。
+func (c *Config) AuthBase() string {
+	return strings.TrimRight(c.Server.APIBaseURL, "/") + "/qtcloud-auth"
 }

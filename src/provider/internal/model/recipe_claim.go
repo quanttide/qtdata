@@ -20,8 +20,9 @@ type RecipeClaim struct {
 	Source  string `json:"source"`
 	Compute string `json:"compute"`
 	Output  string `json:"output"`
-	// By 认领人。
-	By string `json:"by"`
+	// Owner / Username 认领人：身份云 sub 与显示名，由服务端回填。
+	Owner    string `json:"owner"`
+	Username string `json:"username"`
 	// CreatedAt 认领时间，RFC3339。
 	CreatedAt string `json:"created_at"`
 	// Marks 验收判定：验收标准 id → 当前结论（含证据）。
@@ -33,7 +34,7 @@ type RecipeClaim struct {
 // RecipeMark 是一条验收标准的当前结论。
 type RecipeMark struct {
 	Passed bool `json:"passed"`
-	// By / At 判定人与时间。
+	// By / At 验证方与时间；验证方默认 qtcloud-data。
 	By string `json:"by"`
 	At string `json:"at"`
 	// Evidence 判定证据：当次跑出来的东西（条数、抽样、日志片段），空串表示没留证。
@@ -44,9 +45,10 @@ type RecipeMark struct {
 type RecipeMarkEntry struct {
 	Criterion string `json:"criterion"`
 	Passed    bool   `json:"passed"`
-	By        string `json:"by"`
-	At        string `json:"at"`
-	Evidence  string `json:"evidence,omitempty"`
+	// Verifier 验证方（量潮数据云）。
+	Verifier string `json:"verifier"`
+	At       string `json:"at"`
+	Evidence string `json:"evidence,omitempty"`
 }
 
 // GetID 实现 api.Resource。
@@ -70,7 +72,7 @@ func (c RecipeClaim) Validate() error {
 }
 
 // Mark 记一条判定：当前结论覆盖，留痕追加。
-func (c *RecipeClaim) Mark(criterion string, passed bool, by, evidence string, at time.Time) error {
+func (c *RecipeClaim) Mark(criterion string, passed bool, verifier, evidence string, at time.Time) error {
 	if criterion == "" {
 		return fmt.Errorf("criterion is required")
 	}
@@ -81,9 +83,9 @@ func (c *RecipeClaim) Mark(criterion string, passed bool, by, evidence string, a
 	if c.Marks == nil {
 		c.Marks = map[string]RecipeMark{}
 	}
-	c.Marks[criterion] = RecipeMark{Passed: passed, By: by, At: stamp, Evidence: evidence}
+	c.Marks[criterion] = RecipeMark{Passed: passed, By: verifier, At: stamp, Evidence: evidence}
 	c.History = append(c.History, RecipeMarkEntry{
-		Criterion: criterion, Passed: passed, By: by, At: stamp, Evidence: evidence,
+		Criterion: criterion, Passed: passed, Verifier: verifier, At: stamp, Evidence: evidence,
 	})
 	return nil
 }

@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // 跑一次 market-management 配方并把五条验收判定连同证据落进 provider。
 //
-// 这一步是「标准化」的活水：判定不是人签字，是真的跑一遍、把跑出来的东西留下。
-// 哪条没通过就如实落不通过——配方要的正是这种偏差回流（这次就摸到一条新约束）。
+// 验证方代理：按麦肯锡配方的五条验收标准真跑一遍，把结论与证据写回 provider。
+//
+// 分工：认领是企业侧动作（身份云）；验证结论由量潮数据云（qtcloud-data）写入。
+// 本脚本站在验证方的位置——用机器令牌写结论，不自报认领人、不给自己发认领记录。
+// 哪条没通过就如实落不通过：配方要的正是这种偏差回流（第一轮就摸到两条）。
 //
 // 用法：
-//   node scripts/run-recipe-market-management.mjs [provider 基址]
-// 默认 provider：http://127.0.0.1:8000
-//
-// 依赖：Node ≥ 22（原生 fetch）。退出码：0 认领与五条判定都落库；1 有环节失败。
+//   VERIFY_TOKEN=<机器令牌> node scripts/run-recipe-market-management.mjs [provider 基址]
+// 默认 provider：http://127.0.0.1:8000；CLAIM_ID 可直接指定要验证哪条认领，缺省取该配方最新一条。
+// 依赖：Node ≥ 22（原生 fetch）。退出码：0 五条判定都落库；1 有环节失败。
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8000').replace(/\/$/, '')
 const RECIPE = 'market-management'
-const ORG = process.env.RECIPE_ORG || '量潮数据（自测）'
-const BY = process.env.RECIPE_BY || '跑批脚本'
+const TOKEN = process.env.VERIFY_TOKEN || ''
+const VERIFIER = process.env.VERIFY_BY || 'qtcloud-data'
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
@@ -68,7 +70,10 @@ async function publishedAt(url) {
 async function api(method, path, body) {
   const resp = await fetch(`${BASE}${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const text = await resp.text()
@@ -77,12 +82,17 @@ async function api(method, path, body) {
 }
 
 async function findClaim() {
-  const rows = await api('GET', '/api/v1/qtdata/recipe-claims')
-  return (rows || []).find((row) => row.recipe === RECIPE && row.org === ORG)
+  if (process.env.CLAIM_ID) {
+    const row = await api('GET', '/api/v1/qtdata/recipe-claims/' + process.env.CLAIM_ID)
+    return row.claim
+  }
+  const rows = await api('GET', '/api/v1/qtdata/recipe-claims/all')
+  const mine = (rows.claims || []).filter((row) => row.claim.recipe === RECIPE)
+  return mine.length ? mine[mine.length - 1].claim : undefined
 }
 
 async function main() {
-  console.log(`── 跑配方 ${RECIPE}（${ORG}）`)
+  console.log(`── 验证配方 ${RECIPE}`)
 
   // 1. 可达性：国际站与国内站各探一次
   const intl = await head(INTL_LIST)
@@ -104,30 +114,22 @@ async function main() {
   }
   const withDate = records.filter((r) => r.date).length
 
-  // 2. 认领（幂等：同配方同企业只留一条）
-  let claim = await findClaim()
+  // 2. 找到要验证的认领：认领是企业侧动作，验证方只管验（没有认领就不验）
+  const claim = await findClaim()
   if (!claim) {
-    claim = await api('POST', '/api/v1/qtdata/recipe-claims', {
-      recipe: RECIPE,
-      org: ORG,
-      source: 'www.mckinsey.com.cn 的 /insights 列表页',
-      compute: '本机 Node 22（可发 HTTP，带浏览器 UA）',
-      output: '结构化 JSON 元数据（不复制正文）',
-      by: BY,
-    })
-    console.log(`  认领：${claim.id}`)
-  } else {
-    console.log(`  认领：沿用 ${claim.id}`)
+    console.error('✗ 没有可验证的认领记录：先在 Lite 里认领，或给 CLAIM_ID')
+    return 1
   }
+  console.log(`  验证对象：${claim.id}（${claim.org}）`)
 
   const judge = async (criterion, passed, evidence) => {
     const row = await api('PUT', `/api/v1/qtdata/recipe-claims/${claim.id}/acceptance`, {
       criterion,
       passed,
-      by: BY,
+      verifier: VERIFIER,
       evidence,
     })
-    const mark = row.marks[criterion]
+    const mark = row.claim.marks[criterion]
     console.log(`  ${mark.passed ? 'PASS' : 'FAIL'}  ${criterion}`)
     return mark.passed
   }
