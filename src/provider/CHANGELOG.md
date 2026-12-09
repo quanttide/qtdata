@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [provider/v0.1.2] - 2026-12-09
+
+配方契约化落地，并把验证职责归位到量潮数据云。
+
+### 新增
+
+- 配方契约字段：`goal`、`slots`、`deployment`、`acceptance[]`（每条带 `id` / `standard` / `check` / `evidence`），Lite 详情页按四段渲染；`market-management` 补全为可执行契约
+- 认领与判定接口：`GET/POST /api/v1/qtdata/recipe-claims`、`GET /api/v1/qtdata/recipe-claims/{id}`、`GET /api/v1/qtdata/recipe-claims/all`、`PUT /api/v1/qtdata/recipe-claims/{id}/acceptance`
+- `verified` 与 `progress` 由契约算出：`acceptance` 每条都由验证方判通过且带证据才算 `verified`，否则停在 `progress` 的分数上
+
+### 变更
+
+- 认领走身份云：`owner` / `username` 由 `<api_base_url>/qtcloud-auth/userinfo` 回填，客户端传什么都不采纳；配置项 `QTDATA_API_BASE_URL`（默认 `https://api.quanttide.com`）与 `QTDATA_API_TOKEN`
+- 判定权归跑过一遍的一方：写验证结论与读全量台账要机器令牌（人身份 401）；`by` 语义改为 `verifier`，默认 `qtcloud-data`；`evidence` 必填，改判不覆盖、`history` 追加
+- `scripts/run-recipe-market-management.mjs` 改为验证方代理：机器令牌写结论，不再自己造认领记录
+
+### 部署
+
+- `manifests/terraform`：FC 环境变量补 `QTDATA_API_BASE_URL` 与 `QTDATA_API_TOKEN`（变量 `api_token`，空则不鉴权）
+
 ## [provider/v0.1.1] - 2026-12-08
 
 ### Added
