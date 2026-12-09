@@ -32,10 +32,3 @@ variable "fc_timeout" {
   type        = number
   default     = 60
 }
-
-variable "api_token" {
-  description = "机器令牌：验证结论写入与全量台账的凭据（空则不鉴权，仅限内网）"
-  type        = string
-  default     = ""
-  sensitive   = true
-}

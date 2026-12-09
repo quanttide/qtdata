@@ -45,9 +45,8 @@ resource "alicloud_fcv3_function" "this" {
     QTDATA_ADDR       = ":8000"
     QTDATA_STORE_PATH = local.store_path
     QTDATA_LOG_FORMAT = "json"
-    # 认领走身份云（<base>/qtcloud-auth），验证结论与台账走机器令牌
+    # 认领走身份云（<base>/qtcloud-auth）；验证结论不在这里，故无机器令牌
     QTDATA_API_BASE_URL = "https://api.quanttide.com"
-    QTDATA_API_TOKEN    = var.api_token
   }
 
   tags = {

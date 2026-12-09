@@ -1,16 +1,16 @@
 import { createContext, useContext } from 'react'
-import type { ClaimRow } from './claims'
+import type { Claim } from './claims'
 
 export interface ClaimContextValue {
-  rows: ClaimRow[]
-  claimOf: (slug: string) => ClaimRow | undefined
+  rows: Claim[]
+  claimOf: (slug: string) => Claim | undefined
   claim: (input: {
     recipe: string
     org: string
     source: string
     compute: string
     output: string
-  }) => Promise<ClaimRow>
+  }) => Promise<Claim>
 }
 
 export const ClaimContext = createContext<ClaimContextValue | null>(null)

@@ -1,24 +1,8 @@
-// 认领与验证结论：认领是企业侧动作（带登录态），验证结论只读——写入口在量潮数据云，
-// 用户侧不提供「通过/不通过」的勾选：一手结论必须来自跑过一遍的验证方。
+// 认领：企业侧动作，带登录态。验证结论不在本端，也不在 provider——它在跑过一遍的
+// 验证方（量潮数据云）那边，这里不取、不存、不勾。
 import type { Recipe } from '../models/recipe'
 
 const API_BASE_URL: string = import.meta.env.VITE_QTDATA_API_BASE_URL ?? 'http://localhost:8000'
-
-export interface Mark {
-  passed: boolean
-  /** 验证方，默认 qtcloud-data */
-  by: string
-  at: string
-  evidence?: string
-}
-
-export interface MarkEntry {
-  criterion: string
-  passed: boolean
-  verifier: string
-  at: string
-  evidence?: string
-}
 
 export interface Claim {
   id: string
@@ -30,16 +14,6 @@ export interface Claim {
   owner: string
   username: string
   created_at: string
-  marks: Record<string, Mark>
-  history?: MarkEntry[]
-}
-
-export interface ClaimRow {
-  claim: Claim
-  /** 契约里每条标准都由验证方判通过才为 true */
-  verified: boolean
-  /** 已通过 / 契约条数 */
-  progress: string
 }
 
 export class ClaimError extends Error {
@@ -81,9 +55,9 @@ function messageOf(status: number): string {
   }
 }
 
-/** 我认领的配方（含验证状态） */
-export async function listMyClaims(token: string): Promise<ClaimRow[]> {
-  const body = (await request('/api/v1/qtdata/recipe-claims', token)) as { claims?: ClaimRow[] }
+/** 我认领的配方 */
+export async function listMyClaims(token: string): Promise<Claim[]> {
+  const body = (await request('/api/v1/qtdata/recipe-claims', token)) as { claims?: Claim[] }
   if (!Array.isArray(body.claims)) {
     throw new ClaimError('认领数据格式不对')
   }
@@ -94,12 +68,12 @@ export async function listMyClaims(token: string): Promise<ClaimRow[]> {
 export async function claimRecipe(
   token: string,
   input: { recipe: string; org: string; source: string; compute: string; output: string },
-): Promise<ClaimRow> {
+): Promise<Claim> {
   const body = (await request('/api/v1/qtdata/recipe-claims', token, {
     method: 'POST',
     body: JSON.stringify(input),
-  })) as ClaimRow
-  if (!body.claim) {
+  })) as Claim
+  if (!body.id) {
     throw new ClaimError('认领数据格式不对')
   }
   return body

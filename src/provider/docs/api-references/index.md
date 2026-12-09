@@ -1,6 +1,6 @@
 # 接口参考
 
-三个资源共用一套写法：集合路径支持 `GET` 列表与 `POST` 创建，`/{id}` 支持 `GET` / `PUT` / `DELETE`。一份资源一篇：[数据集](datasets.md)、[项目](projects.md)、[任务](tasks.md)。内容下发单独一篇：[内容](content.md)；配方认领与验收判定单独一篇：[配方认领](recipe-claims.md)。
+三个资源共用一套写法：集合路径支持 `GET` 列表与 `POST` 创建，`/{id}` 支持 `GET` / `PUT` / `DELETE`。一份资源一篇：[数据集](datasets.md)、[项目](projects.md)、[任务](tasks.md)。内容下发单独一篇：[内容](content.md)；配方认领单独一篇：[配方认领](recipe-claims.md)。
 
 ## 路径
 
@@ -14,11 +14,9 @@
 | PUT | `/api/v1/qtdata/datasets/{id}` | 整体替换数据集 |
 | DELETE | `/api/v1/qtdata/datasets/{id}` | 删除数据集 |
 | — | `/api/v1/qtdata/projects`、`/api/v1/qtdata/tasks` | 同上五个动作 |
-| GET | `/api/v1/qtdata/recipe-claims` | 全部认领（台账） |
+| GET | `/api/v1/qtdata/recipe-claims` | 我认领的（身份云凭据） |
 | POST | `/api/v1/qtdata/recipe-claims` | 认领一份配方，带本单三个槽位 |
-| GET | `/api/v1/qtdata/recipe-claims/all` | 全部认领（机器令牌） |
-| GET | `/api/v1/qtdata/recipe-claims/{id}` | 单条认领 |
-| PUT | `/api/v1/qtdata/recipe-claims/{id}/acceptance` | 写入验证结论（机器令牌，必须带证据） |
+| GET | `/api/v1/qtdata/recipe-claims/{id}` | 单条认领（限本人） |
 
 ## 状态码
 

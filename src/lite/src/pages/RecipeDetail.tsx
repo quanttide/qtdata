@@ -18,7 +18,7 @@ export default function RecipeDetail() {
   if (!recipe) return <Navigate to="/" replace />
 
   const row = claimOf(recipe.slug)
-  const status = row ? (row.verified ? '已验证' : `待验证 ${row.progress}`) : '未认领'
+  const status = row ? '已认领' : '未认领'
 
   const onClaim = async () => {
     setNotice(null)
@@ -59,15 +59,15 @@ export default function RecipeDetail() {
             <dl className="liteDeployment">
               <div>
                 <dt>{recipe.slots.source}</dt>
-                <dd>{row.claim.source}</dd>
+                <dd>{row.source}</dd>
               </div>
               <div>
                 <dt>{recipe.slots.compute}</dt>
-                <dd>{row.claim.compute}</dd>
+                <dd>{row.compute}</dd>
               </div>
               <div>
                 <dt>{recipe.slots.output}</dt>
-                <dd>{row.claim.output}</dd>
+                <dd>{row.output}</dd>
               </div>
             </dl>
           ) : (
@@ -88,7 +88,7 @@ export default function RecipeDetail() {
           )}
           {row && (
             <p className="liteMarkBy">
-              已认领：{row.claim.org || '未填企业'} · 认领人 {row.claim.username}
+              已认领：{row.org || '未填企业'} · 认领人 {row.username}
             </p>
           )}
           {notice && <p className="liteError">{notice}</p>}
@@ -105,25 +105,14 @@ export default function RecipeDetail() {
       {recipe.acceptance && recipe.acceptance.length > 0 && (
         <section className="liteSection">
           <h2>验收标准</h2>
-          <p className="liteNote">结论由量潮数据云跑出来，这里只读展示，不提供人工勾选。</p>
           <ul className="liteCheckList">
-            {recipe.acceptance.map((item) => {
-              const mark = row?.claim.marks?.[item.id]
-              return (
-                <li key={item.id} className="liteCheck">
-                  <p>{item.standard}</p>
-                  <p className="liteMarkBy">怎么判：{item.check}</p>
-                  {mark ? (
-                    <p className={mark.passed ? 'liteVerdict passed' : 'liteVerdict'}>
-                      {mark.passed ? '通过' : '不通过'} · {mark.by} · {mark.at}
-                      {mark.evidence ? ` · 证据：${mark.evidence}` : ''}
-                    </p>
-                  ) : (
-                    <p className="liteVerdict">{row ? '等待验证' : '认领后由量潮数据云验证'}</p>
-                  )}
-                </li>
-              )
-            })}
+            {recipe.acceptance.map((item) => (
+              <li key={item.id} className="liteCheck">
+                <p>{item.standard}</p>
+                <p className="liteMarkBy">怎么判：{item.check}</p>
+                <p className="liteMarkBy">留证据：{item.evidence}</p>
+              </li>
+            ))}
           </ul>
         </section>
       )}

@@ -2,12 +2,12 @@
 // 首页、配方详情、「我的」共用同一份名单。
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth } from 'react-quanttide-auth'
-import { claimRecipe, listMyClaims, type ClaimRow } from './claims'
+import { claimRecipe, listMyClaims, type Claim } from './claims'
 import { ClaimContext, type ClaimContextValue } from './claimContextValue'
 
 export function ClaimProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth()
-  const [roster, setRoster] = useState<{ token: string | null; rows: ClaimRow[] }>({
+  const [roster, setRoster] = useState<{ token: string | null; rows: Claim[] }>({
     token: null,
     rows: [],
   })
@@ -34,7 +34,7 @@ export function ClaimProvider({ children }: { children: ReactNode }) {
       if (!token) throw new Error('请先登录再认领')
       const row = await claimRecipe(token, input)
       setRoster((prev) => {
-        const rest = prev.rows.filter((r) => r.claim.recipe !== row.claim.recipe)
+        const rest = prev.rows.filter((r) => r.recipe !== row.recipe)
         return { token: prev.token, rows: [...rest, row] }
       })
       return row
@@ -45,7 +45,7 @@ export function ClaimProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ClaimContextValue>(
     () => ({
       rows: roster.rows,
-      claimOf: (slug: string) => roster.rows.find((row) => row.claim.recipe === slug),
+      claimOf: (slug: string) => roster.rows.find((row) => row.recipe === slug),
       claim,
     }),
     [roster.rows, claim],

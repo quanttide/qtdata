@@ -74,7 +74,7 @@ func buildRouter(st store.Store, cfg *config.Config) *http.ServeMux {
 
 	// 领域路由注册点
 	api.RegisterDatasetRoutes(mux, st)
-	claims := api.NewRecipeClaimHandler(st, identity.New(cfg.AuthBase()), api.NewRecipeCatalog(), cfg.Server.APIToken)
+	claims := api.NewRecipeClaimHandler(st, identity.New(cfg.AuthBase()), api.NewRecipeCatalog())
 	api.RegisterRecipeClaimRoutes(mux, claims)
 	api.RegisterProjectRoutes(mux, st)
 	api.RegisterTaskRoutes(mux, st)

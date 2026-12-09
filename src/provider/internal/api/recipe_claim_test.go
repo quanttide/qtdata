@@ -13,9 +13,7 @@ import (
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
 
-const testToken = "machine-token"
-
-// newRecipeServer 起一个 provider：身份云用假上游，机器令牌为 testToken。
+// newRecipeServer 起一个 provider：身份云用假上游。
 func newRecipeServer(t *testing.T) http.Handler {
 	t.Helper()
 
@@ -40,15 +38,10 @@ func newRecipeServer(t *testing.T) http.Handler {
 	}
 	t.Cleanup(func() { _ = st.Close() })
 
-	catalog := func(slug string) (RecipeSpec, bool) {
-		if slug == "market-management" {
-			return RecipeSpec{Slug: slug, Acceptance: []string{"reachable", "url-intact", "coverage", "fields", "no-body"}}, true
-		}
-		return RecipeSpec{}, false
-	}
+	catalog := func(slug string) bool { return slug == "market-management" }
 
 	mux := http.NewServeMux()
-	RegisterRecipeClaimRoutes(mux, NewRecipeClaimHandler(st, identity.New(auth.URL), catalog, testToken))
+	RegisterRecipeClaimRoutes(mux, NewRecipeClaimHandler(st, identity.New(auth.URL), catalog))
 	return mux
 }
 
@@ -87,19 +80,15 @@ func TestClaimFillsOwnerFromIdentity(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create: %d %s", rec.Code, rec.Body.String())
 	}
-	var resp struct {
-		Claim    model.RecipeClaim `json:"claim"`
-		Verified bool              `json:"verified"`
-		Progress string            `json:"progress"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+	var claim model.RecipeClaim
+	if err := json.Unmarshal(rec.Body.Bytes(), &claim); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if resp.Claim.Owner != "sub-1" || resp.Claim.Username != "数据负责人" {
-		t.Fatalf("认领人应由身份云回填：%+v", resp.Claim)
+	if claim.Owner != "sub-1" || claim.Username != "数据负责人" {
+		t.Fatalf("认领人应由身份云回填：%+v", claim)
 	}
-	if resp.Verified || resp.Progress != "0/5" {
-		t.Fatalf("刚认领不该是可交付：verified=%v progress=%s", resp.Verified, resp.Progress)
+	if claim.ID == "" || claim.CreatedAt == "" {
+		t.Fatalf("应由服务端补 id 与时间：%+v", claim)
 	}
 }
 
@@ -134,130 +123,37 @@ func TestMineListScopedToIdentity(t *testing.T) {
 	}
 }
 
-func TestAcceptanceIsMachineOnly(t *testing.T) {
+func TestNoSubmissionWritePath(t *testing.T) {
 	h := newRecipeServer(t)
 	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
-	var created struct {
-		Claim model.RecipeClaim `json:"claim"`
-	}
-	_ = json.Unmarshal(rec.Body.Bytes(), &created)
+	var claim model.RecipeClaim
+	_ = json.Unmarshal(rec.Body.Bytes(), &claim)
 
-	path := "/api/v1/qtdata/recipe-claims/" + created.Claim.ID + "/acceptance"
-	body := `{"criterion":"coverage","passed":true,"evidence":"24 条命中 7 条"}`
-
-	// 人身份不能写验证结论：验证方是量潮数据云，不是用户
-	rec = call(t, h, http.MethodPut, path, body, "Bearer good-token")
-	if rec.Code != http.StatusUnauthorized {
-		t.Fatalf("人身份写验证结论应 401，实得 %d: %s", rec.Code, rec.Body.String())
-	}
-
-	rec = call(t, h, http.MethodPut, path, body, "Bearer "+testToken)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("机器令牌应可写，实得 %d: %s", rec.Code, rec.Body.String())
-	}
-}
-
-func TestAcceptanceRequiresEvidenceAndKnownCriterion(t *testing.T) {
-	h := newRecipeServer(t)
-	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
-	var created struct {
-		Claim model.RecipeClaim `json:"claim"`
-	}
-	_ = json.Unmarshal(rec.Body.Bytes(), &created)
-	path := "/api/v1/qtdata/recipe-claims/" + created.Claim.ID + "/acceptance"
-
-	rec = call(t, h, http.MethodPut, path, `{"criterion":"coverage","passed":true}`, "Bearer "+testToken)
-	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("没留证应 400，实得 %d: %s", rec.Code, rec.Body.String())
-	}
-
-	rec = call(t, h, http.MethodPut, path,
-		`{"criterion":"not-in-contract","passed":true,"evidence":"x"}`, "Bearer "+testToken)
-	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("契约里没有的标准应 400，实得 %d", rec.Code)
-	}
-}
-
-func TestVerifiedOnlyWhenAllCriteriaPass(t *testing.T) {
-	h := newRecipeServer(t)
-	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
-	var created struct {
-		Claim model.RecipeClaim `json:"claim"`
-	}
-	_ = json.Unmarshal(rec.Body.Bytes(), &created)
-	id := created.Claim.ID
-	path := "/api/v1/qtdata/recipe-claims/" + id + "/acceptance"
-
-	for _, c := range []string{"reachable", "url-intact", "coverage", "fields"} {
-		rec = call(t, h, http.MethodPut, path,
-			`{"criterion":"`+c+`","passed":true,"evidence":"第 `+c+` 条证据"}`, "Bearer "+testToken)
-		if rec.Code != http.StatusOK {
-			t.Fatalf("mark %s: %d %s", c, rec.Code, rec.Body.String())
+	// 验证结论在数据云那边，qtdata 不留写入接口——也就不存在「谁可以写」的令牌
+	for _, path := range []string{
+		"/api/v1/qtdata/recipe-claims/" + claim.ID + "/acceptance",
+		"/api/v1/qtdata/recipe-claims/all",
+	} {
+		rec := call(t, h, http.MethodPut, path, `{"criterion":"coverage","passed":true}`, "Bearer good-token")
+		if rec.Code != http.StatusMethodNotAllowed && rec.Code != http.StatusNotFound {
+			t.Fatalf("%s 不该存在，实得 %d", path, rec.Code)
 		}
 	}
-	var partial struct {
-		Verified bool   `json:"verified"`
-		Progress string `json:"progress"`
-	}
-	_ = json.Unmarshal(rec.Body.Bytes(), &partial)
-	if partial.Verified || partial.Progress != "4/5" {
-		t.Fatalf("少一条不该是可交付：verified=%v progress=%s", partial.Verified, partial.Progress)
-	}
-
-	rec = call(t, h, http.MethodPut, path,
-		`{"criterion":"no-body","passed":true,"evidence":"字段只有 title/href/date/topic"}`, "Bearer "+testToken)
-	var full struct {
-		Verified bool   `json:"verified"`
-		Progress string `json:"progress"`
-	}
-	_ = json.Unmarshal(rec.Body.Bytes(), &full)
-	if !full.Verified || full.Progress != "5/5" {
-		t.Fatalf("五条齐了应可交付：verified=%v progress=%s", full.Verified, full.Progress)
-	}
 }
 
-func TestAcceptanceKeepsHistory(t *testing.T) {
+func TestClaimScopedToOneOwner(t *testing.T) {
 	h := newRecipeServer(t)
 	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
-	var created struct {
-		Claim model.RecipeClaim `json:"claim"`
-	}
-	_ = json.Unmarshal(rec.Body.Bytes(), &created)
-	path := "/api/v1/qtdata/recipe-claims/" + created.Claim.ID + "/acceptance"
+	var claim model.RecipeClaim
+	_ = json.Unmarshal(rec.Body.Bytes(), &claim)
 
-	call(t, h, http.MethodPut, path,
-		`{"criterion":"coverage","passed":false,"evidence":"命中 7，产出 5，差 2"}`, "Bearer "+testToken)
-	rec = call(t, h, http.MethodPut, path,
-		`{"criterion":"coverage","passed":true,"evidence":"命中 7，产出 7，差 0"}`, "Bearer "+testToken)
+	rec = call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims/"+claim.ID, "", "Bearer good-token")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("本人应能读自己的那条：%d %s", rec.Code, rec.Body.String())
+	}
 
-	var updated struct {
-		Claim model.RecipeClaim `json:"claim"`
-	}
-	_ = json.Unmarshal(rec.Body.Bytes(), &updated)
-	if len(updated.Claim.History) != 2 {
-		t.Fatalf("改判不覆盖历史，应有两条：%d", len(updated.Claim.History))
-	}
-	if updated.Claim.History[0].Passed || !updated.Claim.History[1].Passed {
-		t.Fatalf("留痕顺序应保持先不通过后通过：%+v", updated.Claim.History)
-	}
-	if updated.Claim.History[0].Verifier != "qtcloud-data" {
-		t.Fatalf("默认验证方应是量潮数据云：%+v", updated.Claim.History[0])
-	}
-	if updated.Claim.History[0].Evidence == "" {
-		t.Fatal("留痕要带当次的证据")
-	}
-}
-
-func TestAdminListNeedsMachineToken(t *testing.T) {
-	h := newRecipeServer(t)
-	call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
-
-	rec := call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims/all", "", "")
+	rec = call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims/"+claim.ID, "", "")
 	if rec.Code != http.StatusUnauthorized {
-		t.Fatalf("台账无令牌应 401，实得 %d", rec.Code)
-	}
-	rec = call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims/all", "", "Bearer "+testToken)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "market-management") {
-		t.Fatalf("台账应有该认领：%d %s", rec.Code, rec.Body.String())
+		t.Fatalf("无凭据读单条应 401，实得 %d", rec.Code)
 	}
 }

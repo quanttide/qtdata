@@ -1,26 +1,20 @@
 package api
 
-// 配方认领与验证结论。
+// 配方认领。
 //
-// 分工（2026-12-09 定）：验证不是人勾出来的，由量潮数据云（qtcloud-data）跑出来。
-//   - 认领：企业侧动作，认领人由身份云回填            → 身份云 Bearer
-//   - 验证结论写入：量潮数据云跑的结论与证据            → 机器令牌
-//   - 台账：管理面看全部认领与验证状态                   → 机器令牌
-//
-// 因此 Lite 侧只读展示结论，不提供「通过/不通过」的勾选：一手结论必须来自跑过一遍的验证方。
+// 只有一件事：企业侧认领一份配方，认领人由身份云回填。
+// 验证结论不在这里——它在跑过一遍的验证方（量潮数据云）那边，qtdata 不存第二份，
+// 也就不需要为写结论另造一套机器令牌。
 //
 // 接口：
-//   - POST /api/v1/qtdata/recipe-claims                   认领（身份云）
-//   - GET  /api/v1/qtdata/recipe-claims                   我认领的（身份云）
-//   - GET  /api/v1/qtdata/recipe-claims/all               全部认领（机器令牌）
-//   - PUT  /api/v1/qtdata/recipe-claims/{id}/acceptance   写入一条验证结论（机器令牌）
+//   - POST /api/v1/qtdata/recipe-claims        认领（身份云 Bearer）
+//   - GET  /api/v1/qtdata/recipe-claims        我认领的（身份云 Bearer）
+//   - GET  /api/v1/qtdata/recipe-claims/{id}   单条（限本人）
 
 import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
@@ -30,90 +24,50 @@ import (
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
 
-// 集合名与默认验证方。
-const (
-	recipeClaimsCollection = "qtdata/recipe-claims"
-	defaultVerifier        = "qtcloud-data"
-)
+// recipeClaimsCollection 认领记录的集合名。
+const recipeClaimsCollection = "qtdata/recipe-claims"
 
-// RecipeSpec 是配方契约里认领与验证要用到的部分。
-type RecipeSpec struct {
-	Slug       string
-	Acceptance []string // 验收标准 id，顺序即契约顺序
-}
+// RecipeCatalog 判断配方是否上架；未上架不受理认领。
+type RecipeCatalog func(slug string) bool
 
-// RecipeCatalog 按 slug 取配方契约；未上架返回 false。
-type RecipeCatalog func(slug string) (RecipeSpec, bool)
-
-// NewRecipeCatalog 用内容里的注册表构造：slug、验收标准 id 全部取自契约本身。
+// NewRecipeCatalog 用内容里的注册表构造：只认契约里列出的 slug。
 func NewRecipeCatalog() RecipeCatalog {
-	type criterion struct {
-		ID string `json:"id"`
+	var rows []struct {
+		Slug string `json:"slug"`
 	}
-	type row struct {
-		Slug       string      `json:"slug"`
-		Acceptance []criterion `json:"acceptance"`
-	}
-	var rows []row
 	if err := json.Unmarshal(content.RecipesJSON(), &rows); err != nil {
-		return func(string) (RecipeSpec, bool) { return RecipeSpec{}, false }
+		return func(string) bool { return false }
 	}
-	specs := make(map[string]RecipeSpec, len(rows))
+	listed := make(map[string]bool, len(rows))
 	for _, r := range rows {
-		ids := make([]string, 0, len(r.Acceptance))
-		for _, c := range r.Acceptance {
-			ids = append(ids, c.ID)
-		}
-		specs[r.Slug] = RecipeSpec{Slug: r.Slug, Acceptance: ids}
+		listed[r.Slug] = true
 	}
-	return func(slug string) (RecipeSpec, bool) {
-		spec, ok := specs[slug]
-		return spec, ok
-	}
+	return func(slug string) bool { return listed[slug] }
 }
 
-// RecipeClaimHandler 认领与验证结论的处理函数。
+// RecipeClaimHandler 认领记录的处理函数。
 type RecipeClaimHandler struct {
 	Store   store.Store
 	Auth    *identity.Client
 	Catalog RecipeCatalog
-	// APIToken 机器令牌；为空表示不鉴权（仅限本地开发）。
-	APIToken string
 	// Now 可替换（测试注入固定时间）。
 	Now func() time.Time
 }
 
 // NewRecipeClaimHandler 构造处理器。
-func NewRecipeClaimHandler(st store.Store, auth *identity.Client, catalog RecipeCatalog, apiToken string) *RecipeClaimHandler {
-	return &RecipeClaimHandler{Store: st, Auth: auth, Catalog: catalog, APIToken: apiToken, Now: time.Now}
+func NewRecipeClaimHandler(st store.Store, auth *identity.Client, catalog RecipeCatalog) *RecipeClaimHandler {
+	return &RecipeClaimHandler{Store: st, Auth: auth, Catalog: catalog, Now: time.Now}
 }
 
-// RegisterRecipeClaimRoutes 挂载四个端点。
+// RegisterRecipeClaimRoutes 挂载三个端点。
 func RegisterRecipeClaimRoutes(mux *http.ServeMux, h *RecipeClaimHandler) {
 	mux.HandleFunc("POST /api/v1/qtdata/recipe-claims", h.create)
 	mux.HandleFunc("GET /api/v1/qtdata/recipe-claims", h.listMine)
-	mux.HandleFunc("GET /api/v1/qtdata/recipe-claims/all", h.listAll)
 	mux.HandleFunc("GET /api/v1/qtdata/recipe-claims/{id}", h.get)
-	mux.HandleFunc("PUT /api/v1/qtdata/recipe-claims/{id}/acceptance", h.accept)
-}
-
-type claimResponse struct {
-	Claim model.RecipeClaim `json:"claim"`
-	// Verified 五条标准是否都已由验证方判通过（由契约条数与结论算出，不落盘）
-	Verified bool `json:"verified"`
-	// Progress 已判通过条数 / 契约条数
-	Progress string `json:"progress"`
 }
 
 type claimListResponse struct {
-	Claims []claimResponse `json:"claims"`
-}
-
-type acceptanceRequest struct {
-	Criterion string `json:"criterion"`
-	Passed    bool   `json:"passed"`
-	Verifier  string `json:"verifier"`
-	Evidence  string `json:"evidence"`
+	Claims []model.RecipeClaim `json:"claims"`
 }
 
 func (h *RecipeClaimHandler) create(w http.ResponseWriter, r *http.Request) {
@@ -131,7 +85,7 @@ func (h *RecipeClaimHandler) create(w http.ResponseWriter, r *http.Request) {
 		WriteError(w, "VALIDATION_ERROR", err.Error(), http.StatusBadRequest)
 		return
 	}
-	if _, listed := h.Catalog(claim.Recipe); !listed {
+	if !h.Catalog(claim.Recipe) {
 		WriteError(w, "VALIDATION_ERROR", "配方未上架："+claim.Recipe, http.StatusBadRequest)
 		return
 	}
@@ -141,8 +95,6 @@ func (h *RecipeClaimHandler) create(w http.ResponseWriter, r *http.Request) {
 	claim.Owner = user.Sub
 	claim.Username = user.Username
 	claim.CreatedAt = h.Now().UTC().Format(time.RFC3339)
-	claim.Marks = map[string]model.RecipeMark{}
-	claim.History = nil
 
 	data, err := json.Marshal(&claim)
 	if err != nil {
@@ -161,7 +113,7 @@ func (h *RecipeClaimHandler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	WriteJSON(w, h.withProgress(&claim), http.StatusCreated)
+	WriteJSON(w, claim, http.StatusCreated)
 }
 
 func (h *RecipeClaimHandler) listMine(w http.ResponseWriter, r *http.Request) {
@@ -174,39 +126,19 @@ func (h *RecipeClaimHandler) listMine(w http.ResponseWriter, r *http.Request) {
 		WriteError(w, "INTERNAL_ERROR", "failed to list recipe claims", http.StatusInternalServerError)
 		return
 	}
-	mine := make([]claimResponse, 0, len(claims))
-	for i := range claims {
-		if claims[i].Owner == user.Sub {
-			mine = append(mine, h.withProgress(&claims[i]))
+	mine := make([]model.RecipeClaim, 0, len(claims))
+	for _, claim := range claims {
+		if claim.Owner == user.Sub {
+			mine = append(mine, claim)
 		}
 	}
 	WriteJSON(w, claimListResponse{Claims: mine}, http.StatusOK)
 }
 
-func (h *RecipeClaimHandler) listAll(w http.ResponseWriter, r *http.Request) {
-	if !h.machineAllowed(w, r) {
-		return
-	}
-	claims, err := h.loadClaims()
-	if err != nil {
-		WriteError(w, "INTERNAL_ERROR", "failed to list recipe claims", http.StatusInternalServerError)
-		return
-	}
-	out := make([]claimResponse, 0, len(claims))
-	for i := range claims {
-		out = append(out, h.withProgress(&claims[i]))
-	}
-	WriteJSON(w, claimListResponse{Claims: out}, http.StatusOK)
-}
-
-// get 读一条认领：机器令牌可读任意一条；人身份只能读自己认领的。
+// get 读一条认领：人身份只能读自己认领的。
 func (h *RecipeClaimHandler) get(w http.ResponseWriter, r *http.Request) {
 	claim, ok := h.loadClaim(w, r.PathValue("id"))
 	if !ok {
-		return
-	}
-	if h.hasMachineToken(r) {
-		WriteJSON(w, h.withProgress(claim), http.StatusOK)
 		return
 	}
 	user, ok := h.authenticateUser(w, r)
@@ -217,67 +149,7 @@ func (h *RecipeClaimHandler) get(w http.ResponseWriter, r *http.Request) {
 		WriteError(w, "FORBIDDEN", "只能读自己认领的记录", http.StatusForbidden)
 		return
 	}
-	WriteJSON(w, h.withProgress(claim), http.StatusOK)
-}
-
-// accept 写入一条验证结论：机器令牌守卫，证据必填。
-func (h *RecipeClaimHandler) accept(w http.ResponseWriter, r *http.Request) {
-	if !h.machineAllowed(w, r) {
-		return
-	}
-
-	claim, ok := h.loadClaim(w, r.PathValue("id"))
-	if !ok {
-		return
-	}
-
-	var req acceptanceRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		WriteError(w, "INVALID_INPUT", "invalid request body", http.StatusBadRequest)
-		return
-	}
-	if spec, listed := h.Catalog(claim.Recipe); listed && !contains(spec.Acceptance, req.Criterion) {
-		WriteError(w, "VALIDATION_ERROR", "契约里没有这条验收标准："+req.Criterion, http.StatusBadRequest)
-		return
-	}
-
-	verifier := strings.TrimSpace(req.Verifier)
-	if verifier == "" {
-		verifier = defaultVerifier
-	}
-	if err := claim.Mark(req.Criterion, req.Passed, verifier, req.Evidence, h.Now()); err != nil {
-		WriteError(w, "VALIDATION_ERROR", err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	data, err := json.Marshal(claim)
-	if err != nil {
-		WriteError(w, "INTERNAL_ERROR", "failed to encode recipe claim", http.StatusInternalServerError)
-		return
-	}
-	if err := h.Store.Update(recipeClaimsCollection, claim.ID, data); err != nil {
-		WriteError(w, "INTERNAL_ERROR", "failed to save recipe claim", http.StatusInternalServerError)
-		return
-	}
-	WriteJSON(w, h.withProgress(claim), http.StatusOK)
-}
-
-// withProgress 按契约条数算验证状态：契约里每条都判通过才算 verified。
-func (h *RecipeClaimHandler) withProgress(claim *model.RecipeClaim) claimResponse {
-	resp := claimResponse{Claim: *claim}
-	spec, listed := h.Catalog(claim.Recipe)
-	if !listed || len(spec.Acceptance) == 0 {
-		return resp
-	}
-	passed := 0
-	for _, id := range spec.Acceptance {
-		if mark, ok := claim.Marks[id]; ok && mark.Passed && mark.Evidence != "" {
-			passed++
-		}
-	}
-	resp.Verified = passed == len(spec.Acceptance)
-	resp.Progress = formatProgress(passed, len(spec.Acceptance))
-	return resp
+	WriteJSON(w, claim, http.StatusOK)
 }
 
 func (h *RecipeClaimHandler) loadClaims() ([]model.RecipeClaim, error) {
@@ -324,40 +196,4 @@ func (h *RecipeClaimHandler) authenticateUser(w http.ResponseWriter, r *http.Req
 		return identity.User{}, false
 	}
 	return user, true
-}
-
-// hasMachineToken 只判定令牌对不对，不写响应；供「机器或人皆可」的读接口用。
-func (h *RecipeClaimHandler) hasMachineToken(r *http.Request) bool {
-	if h.APIToken == "" {
-		return false
-	}
-	raw, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-	return ok && raw == h.APIToken
-}
-
-// machineAllowed 机器接口的令牌守卫：令牌为空时不鉴权（本地开发）。
-func (h *RecipeClaimHandler) machineAllowed(w http.ResponseWriter, r *http.Request) bool {
-	if h.APIToken == "" {
-		return true
-	}
-	raw, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !ok || raw != h.APIToken {
-		WriteError(w, "UNAUTHORIZED", "机器令牌无效", http.StatusUnauthorized)
-		return false
-	}
-	return true
-}
-
-// formatProgress 把「已通过条数 / 契约条数」写成一格进度。
-func formatProgress(passed, total int) string {
-	return strconv.Itoa(passed) + "/" + strconv.Itoa(total)
-}
-
-func contains(items []string, want string) bool {
-	for _, item := range items {
-		if item == want {
-			return true
-		}
-	}
-	return false
 }

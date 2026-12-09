@@ -1,19 +1,22 @@
 # Changelog
+### 移除
+
+- 删掉「认领判定 + 机器令牌」那一套：验证结论归量潮数据云，qtdata 不再接收写入，也不留台账副本——`PUT /api/v1/qtdata/recipe-claims/{id}/acceptance`、`GET .../recipes-claims/all`、`QTDATA_API_TOKEN` 与其守卫、`marks` / `history` / `verified` / `progress` 字段全部删除
+- 删掉 `scripts/run-recipe-market-management.mjs`：它以验证方身份写结论，职责已归数据云的验证任务
+- Lite 端同步收口：验收标准只展示「怎么判 / 留什么证据」，不再展示判定结论与验证进度徽标；认领保留
+
 ### 运维
 
-- 网关补认领与验证结论五支路由（`/qtdata/api/v1/qtdata/recipe-claims` 及 `{id}`、`all`、`{id}/acceptance`），透传 `Authorization`；此前这些路径走网关一律 404
-- terraform 补 provider 身份配置：`QTDATA_API_BASE_URL=https://api.quanttide.com` 与 `QTDATA_API_TOKEN`（变量 `api_token`，空则不鉴权，仅限内网）
+- 网关补认领三支路由（`/qtdata/api/v1/qtdata/recipe-claims` 及 `{id}`），透传 `Authorization`；此前这些路径走网关一律 404
+- terraform 补 provider 身份配置：`QTDATA_API_BASE_URL=https://api.quanttide.com`（不再有机器令牌变量）
 
 
 ## [Unreleased]
 
 ### 变更
 
-- 验证职责归位：配方结论由**量潮数据云（qtcloud-data）**跑出来，qtdata provider 只负责存证与公布——人身份不能写验证结论（人身份写 `acceptance` 回 401），机器令牌才能写；`by` 字段语义改为 `verifier`，默认 `qtcloud-data`；每条结论必须带证据
-- 认领人一律由身份云回填（`owner`/`username`），客户端传什么都不采纳；读自己的认领要登录，读全量台账要机器令牌
-- 上线门槛算出来而不是写出来：`verified` = 契约里每条标准都由验证方判通过且带证据，接口随记录返回 `verified` 与 `progress`
+- 认领人一律由身份云回填（`owner`/`username`），客户端传什么都不采纳；读自己的认领要登录
 - Lite 侧验收标准改为**只读**：显示「通过 / 不通过 · 验证方 · 时间 · 证据」，未认领时提示「认领后由量潮数据云验证」，不提供人工勾选；新增认领表单（填本单三个槽位）与「我的」名单
-- 跑批脚本改为站在验证方位置：`VERIFY_TOKEN` 机器令牌写结论，不再自己造认领记录
 
 ### 新增
 

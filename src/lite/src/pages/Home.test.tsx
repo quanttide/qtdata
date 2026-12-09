@@ -74,8 +74,7 @@ describe('数据 recipes lite', () => {
     const acceptance = screen.getByRole('heading', { level: 2, name: '验收标准' }).parentElement!
     expect(acceptance.querySelectorAll('li').length).toBeGreaterThanOrEqual(5)
     expect(acceptance).toHaveTextContent(/怎么判/)
-    // 结论只读：给的是「谁验的 / 什么时候 / 证据」，不给人勾选
-    expect(acceptance).toHaveTextContent(/认领后由量潮数据云验证/)
+    // 验收标准只讲怎么判与留什么证：结论在数据云那边，页面不给勾选
     expect(acceptance.querySelectorAll('input')).toHaveLength(0)
   })
 
