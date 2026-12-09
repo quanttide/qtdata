@@ -72,6 +72,7 @@ func buildRouter(st store.Store) *http.ServeMux {
 
 	// 领域路由注册点
 	api.RegisterDatasetRoutes(mux, st)
+	api.RegisterRecipeClaimRoutes(mux, st, api.NewRecipeLister())
 	api.RegisterProjectRoutes(mux, st)
 	api.RegisterTaskRoutes(mux, st)
 

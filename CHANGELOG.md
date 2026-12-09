@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### 新增
+
+- Provider 配方认领与验收判定：`GET/POST /api/v1/qtdata/recipe-claims`、`GET .../{id}`、`PUT .../{id}/acceptance`；判定必须带证据（没留证回 400），`marks` 留当前结论、`history` 追加留痕不覆盖；认领只认内容里已上架的配方
+- `scripts/run-recipe-market-management.mjs`：把麦肯锡配方真跑一遍，按五条验收标准判定并把证据写回 provider——第一轮 3/5（解析过窄、发布日期未落地），修好解析与 `post-date` 抽取后第二轮 5/5，两轮十条留痕都在
+- 配方实测回流：`market-management` 的步骤按这一轮复跑改准——国际站与国际站都要探（2026-12-09 两边都 200，早前「国际站不可达」属环境差异）、正文链接的 `<a>` 形态与导航筛法、详情页 `post-date` 取发布日期、命中 24 取 7
+
 ### 变更
 
 - 配方升格为标准化单元的契约：`recipes.json` 的 `market-management` 补上 `goal`、`slots`、`deployment` 与 `acceptance`（五条，每条带「怎么判」与「留什么证据」）；槽位固定三个、产品只写在本单接入里，换客户只改那一段
