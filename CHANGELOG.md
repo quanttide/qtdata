@@ -1,4 +1,9 @@
 # Changelog
+### 运维
+
+- 网关补认领与验证结论五支路由（`/qtdata/api/v1/qtdata/recipe-claims` 及 `{id}`、`all`、`{id}/acceptance`），透传 `Authorization`；此前这些路径走网关一律 404
+- terraform 补 provider 身份配置：`QTDATA_API_BASE_URL=https://api.quanttide.com` 与 `QTDATA_API_TOKEN`（变量 `api_token`，空则不鉴权，仅限内网）
+
 
 ## [Unreleased]
 
