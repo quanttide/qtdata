@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### 变更
+
+- 配方升格为标准化单元的契约：`recipes.json` 的 `market-management` 补上 `goal`、`slots`、`deployment` 与 `acceptance`（五条，每条带「怎么判」与「留什么证据」）；槽位固定三个、产品只写在本单接入里，换客户只改那一段
+- Lite 配方详情按「目标 / 本单接入 / 步骤 / 验收标准」四段渲染（字段缺省时按老形状降级），`models/recipe.ts` 同步补类型；provider 内容契约文档补字段说明
+
 ### 新增
 - **Provider 上线**：`GET /content` 内容下发（仓内自持 `go:embed` + `version` 闸门）与 CORS；FC 3.0 容器函数 `qtdata-prod`、ACR 镜像、`deploy-provider` 流水线（tag `provider/*`）齐备，`manifests/terraform` 纳管
 

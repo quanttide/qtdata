@@ -28,13 +28,23 @@ describe('数据 recipes lite', () => {
     expect(link).toHaveAttribute('href', '/recipes/market-management')
   })
 
-  it('recipes/market-management 详情展示六步方案', () => {
+  it('recipes/market-management 详情给出目标、本单接入、六步方案与验收标准', () => {
     renderAt('/recipes/market-management')
 
     expect(screen.getByText('recipes/market-management')).toBeInTheDocument()
     expect(screen.getByText('market-management 营销管理')).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem')).toHaveLength(6)
-    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(/可达性探测/)
+
+    // 步骤只数「步骤」那一节：验收标准也是列表，别混在一起数
+    expect(screen.getByRole('heading', { level: 2, name: '目标' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '本单接入' })).toBeInTheDocument()
+    const steps = screen.getByRole('heading', { level: 2, name: '步骤' }).parentElement!
+    expect(steps.querySelectorAll('li')).toHaveLength(6)
+    expect(steps.querySelector('li')).toHaveTextContent(/可达性探测/)
+
+    const acceptance = screen.getByRole('heading', { level: 2, name: '验收标准' }).parentElement!
+    expect(acceptance.querySelectorAll('li').length).toBeGreaterThanOrEqual(5)
+    expect(acceptance).toHaveTextContent(/怎么判/)
+    expect(acceptance).toHaveTextContent(/留证据/)
   })
 
   it('未知配方回首页', () => {

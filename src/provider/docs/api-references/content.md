@@ -16,7 +16,18 @@
       "belongsTo": "market-management 营销管理",
       "summary": "从麦肯锡官网采集营销案例，沉淀为营销管理的外部对标素材。",
       "status": "wip",
-      "steps": ["可达性探测：……", "反爬头：……"]
+      "steps": ["可达性探测：……", "反爬头：……"],
+      "goal": "拿到麦肯锡官网的营销案例清单……",
+      "slots": { "source": "输入数据源", "compute": "计算环境", "output": "输出载体" },
+      "deployment": { "source": "……", "compute": "……", "output": "……" },
+      "acceptance": [
+        {
+          "id": "url-intact",
+          "standard": "每条案例的链接与页面上一致，percent-encoded 未被解码或二次编码。",
+          "check": "随机抽 3 条链接，与列表页 HTML 里的 href 逐字比对。",
+          "evidence": "抽样链接的原文与采集结果对照。"
+        }
+      ]
     }
   ]
 }
@@ -28,6 +39,10 @@
 | `recipes[].slug` | 详情路由的唯一键（Lite 走 `/recipes/<slug>`） |
 | `recipes[].belongsTo` | 所属打包单元，如 `market-management 营销管理` |
 | `recipes[].status` | `wip`（研发中）/ `live` |
+| `recipes[].goal` | 目标：一句话说清这份配方交付什么 |
+| `recipes[].slots` | 三个槽位名（输入数据源 / 计算环境 / 输出载体），方案固定这三个位置 |
+| `recipes[].deployment` | 本单接入：换一个客户只改这段，验收标准不动 |
+| `recipes[].acceptance[]` | 验收标准：`id` 稳定、`standard` 是判定句、`check` 是怎么判（可重跑）、`evidence` 是判完留什么 |
 | `recipes[].steps` | 实做方案，按顺序的一串动作说明 |
 
 ## 响应

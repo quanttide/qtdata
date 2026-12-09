@@ -371,3 +371,58 @@
   font-size: 0.92rem;
   color: var(--ink);
 }
+
+/* 配方契约：目标 / 本单接入 / 验收标准 */
+.liteSection {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e6e9f0;
+}
+
+.liteSection h2 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.liteDeployment {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.liteDeployment div {
+  display: flex;
+  gap: 10px;
+}
+
+.liteDeployment dt {
+  color: #5b6472;
+  min-width: 80px;
+}
+
+.liteDeployment dd {
+  margin: 0;
+  color: #10356b;
+}
+
+.liteCheckList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.liteCheck {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #3d4452;
+}
+
+.liteMarkBy {
+  margin: 2px 0 0;
+  color: #5b6472;
+  font-size: 13px;
+}
