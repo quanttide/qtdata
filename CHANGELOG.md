@@ -7,7 +7,7 @@
 
 ### 运维
 
-- 网关补认领三支路由（`/qtdata/api/v1/qtdata/recipe-claims` 及 `{id}`），透传 `Authorization`；此前这些路径走网关一律 404
+- 网关补认领三支路由（`/qtdata/api/v1/qtdata/recipe-claims` 及 `{id}`），透传 `Authorization`；此前这些路径走网关一律 404。台账与写结论两支已随 v0.1.3 一并下架删除（先 `AbolishApi` 再 `DeleteApi`，直接删会报 `DependencyViolationApi`）
 - terraform 补 provider 身份配置：`QTDATA_API_BASE_URL=https://api.quanttide.com`（不再有机器令牌变量）
 
 
