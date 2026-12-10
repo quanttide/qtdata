@@ -4,7 +4,9 @@
 
 ### Changed
 
-- 升 `quanttide-auth@0.1.0-alpha.6` / `react-quanttide-auth@0.1.0-alpha.2`（注册与报错本地化归包）
+- Lite 侧验收标准改为**只读**：显示「通过 / 不通过 · 验证方 · 时间 · 证据」，未认领时提示「认领后由量潮数据云验证」，不提供人工勾选；新增认领表单（填本单三个槽位）与「我的」名单
+- Lite 端同步收口：验收标准只展示「怎么判 / 留什么证据」，不再展示判定结论与验证进度徽标；认领保留
+- Lite 配方详情按「目标 / 本单接入 / 步骤 / 验收标准」四段渲染（字段缺省时按老形状降级），`models/recipe.ts` 同步补类型
 
 ## [0.1.3] - 2026-12-08
 
@@ -22,6 +24,7 @@
 - 登录态改用 `react-quanttide-auth@0.1.0-alpha.1`（`AuthProvider` + `useAuth`）：App 外壳包 Provider，「我的」页登录/账号信息/退出/重试全部走同一份登录态，页面不再自己持有 token 或调 `/userinfo`
 - 核心包升 `quanttide-auth@0.1.0-alpha.5`：token 存储键统一为 `quanttide-auth-jwt`
 - `services/auth.ts` 只剩类型与常量转发（不再自建服务层）
+- 升 `quanttide-auth@0.1.0-alpha.6` / `react-quanttide-auth@0.1.0-alpha.2`（注册与报错本地化归包）
 
 ## [0.1.2] - 2026-12-08
 

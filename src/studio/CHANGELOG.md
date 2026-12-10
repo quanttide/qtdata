@@ -1,6 +1,6 @@
 # Changelog
 
-## [studio/v0.1.0] - 2026-09-24
+## [0.1.0] - 2026-09-24
 
 ### 正式版口径
 - **形态**：观测面展示件——数据为仓内 seed（真实案例：全球法规情报中心），商务数字为示例值（`pricingNote` 注明）；接通 Provider 属 ROADMAP 段四，完成后另发接通版
@@ -16,18 +16,18 @@
 - 门禁四条进 CI（format / analyze / test / 字体字符），`main.dart.js`、字体、入口文件全部 no-cache
 - `integration_test` 首例真跑 Linux 绿；测试三层边界成文
 
-## [studio/v0.1.0-rc.6] - 2026-09-24
+## [0.1.0-rc.6] - 2026-09-24
 
 ### 修复
 - **深链冷启动落在列表页**（rc.5 验收截图抓出）：Web 构建里平台默认路由退化成 `/`，go_router 采用了 `initialLocation('/')` 而忽略浏览器真实地址——启动改用 `Uri.base` 显式取浏览器地址并 `overridePlatformDefaultLocation`，深链直达 Tab 确定性生效
 
-## [studio/v0.1.0-rc.5] - 2026-09-24
+## [0.1.0-rc.5] - 2026-09-24
 
 ### 修复
 - **深链冷启动 404**：线上只有根路径改写，`/projects/:id?tab=` 直达、刷新、分享全返 OSS NoSuchKey（验收脚本实测抓出）——部署时按 seed 项目 id 把 `index.html` 复制为 `projects/<id>` 对象（no-cache + text/html），SPA 深链可用；CDN 路径改写函数名待查，方案与替换条件记在 ROADMAP 欠账
 - 验收脚本忽略浏览器默认探测的 `/favicon.ico`（应用引的是 favicon.png，非资源缺失）
 
-## [studio/v0.1.0-rc.4] - 2026-09-24
+## [0.1.0-rc.4] - 2026-09-24
 
 ### 新增
 - go_router 路由表（平台契约）：`/` 列表 + `/projects/:id?tab=<slug>` 深链直达详情 Tab，点 Tab 同步 URL；`main.dart` 改 `MaterialApp.router`；深链/未知 id/Tab 同步用例 5 个（总用例 26）
@@ -41,7 +41,7 @@
 - `main.dart.js` 单独 no-cache——修一年长缓存让老用户跑旧代码的隐患（beta.3 修过 index 的同类问题）
 - 详情页头部拆出 `detail_header.dart`（单文件 ≤250 约定）；三件套同步段三/四进度与已决事项
 
-## [studio/v0.1.0-rc.3] - 2026-09-24
+## [0.1.0-rc.3] - 2026-09-24
 
 ### 修复
 - 正文全部文字不可见（白屏的第二段）：主题 `fontFamily: 'Inter'` 从未打包，中英文实际靠 fonts.gstatic.com 的 Roboto/NotoSansSC 顶着，gstatic 不通时布局渲染但一字不见——改为自带 Noto Sans SC 子集（400/500/600/700 四档 + 界面 6 个 emoji 字形，共 612KB），文字渲染零外部依赖；屏蔽 gstatic 复验：标题/卡片/徽章/数字/日期/💰 全部渲染
@@ -49,13 +49,13 @@
 ### 变更
 - 部署 workflow：`assets/fonts/` 单独 no-cache，子集增字后不被一年长缓存挡住
 
-## [studio/v0.1.0-rc.2] - 2026-09-24
+## [0.1.0-rc.2] - 2026-09-24
 
 ### 修复
 - 开屏白屏：`flutter build web` 默认 `--web-resources-cdn`，CanvasKit 从 `www.gstatic.com` 加载，国外 CDN 不通的机器一直白屏——CI 构建改用 `--no-web-resources-cdn`，改用仓内本地 `canvaskit/`（`useLocalCanvasKit: true`）
 - web 加载期标题：`index.html` 静态 title 与 `apple-mobile-web-app-title` 由 `qtdata_studio` 改为「量潮数据」，不再等 Flutter 启动后才换名
 
-## [studio/v0.1.0-rc.1] - 2026-09-24
+## [0.1.0-rc.1] - 2026-09-24
 
 ### 新增
 - 门禁进 CI：分支/PR 跑 format + analyze + test，`studio/*` tag 门禁通过后才构建部署（deploy-studio.yml 两作业形态）
@@ -74,7 +74,7 @@
 - 部署入口换到 studio.data.quanttide.com（CDN 新域名，HTTPS 实访 200）
 - 静态检查加严：strict 三条语言开关 + 三条规则；Flutter 升到 3.44.9 与 CI 对齐
 
-## [studio/v0.1.0-beta.4] - 2026-08-08
+## [0.1.0-beta.4] - 2026-08-08
 
 ### 重构
 - 详情页重构为 5 Tab（总览/数据/项目/商务/资产），每 Tab 独立 screen（lib/screens/tabs/）
@@ -87,18 +87,18 @@
 - 商务页四段：报价/合同/交付/结款 + 商务管理阶段步骤条
 - 移动端视口测试（responsive_test），共 21 个测试
 
-## [studio/v0.1.0-beta.3] - 2026-08-08
+## [0.1.0-beta.3] - 2026-08-08
 
 ### 修复
 - 部署 workflow：index.html / flutter_bootstrap.js 单独 no-cache，修复入口文件一年长缓存导致的老用户更新不生效
 
-## [studio/v0.1.0-beta.2] - 2026-08-08
+## [0.1.0-beta.2] - 2026-08-08
 
 ### 修复
 - PWA manifest 品牌化：应用名改为「量潮数据」，主题色/启动色对齐品牌（#4F46E5 / #F1F5F9）
 - 部署 workflow：manifest.json 单独 no-cache，避免一年长缓存导致 PWA 元信息更新不生效
 
-## [studio/v0.1.0-beta.1] - 2026-08-08
+## [0.1.0-beta.1] - 2026-08-08
 
 ### 重构
 - 详情页组件分解：project_detail_screen（1031 行）拆分至 lib/widgets，页面精简至 ~150 行
@@ -110,7 +110,7 @@
 ### 新增
 - 永久组件测试 16 个（test/widgets + test/screens + helpers/seed），覆盖全部组件与页面
 
-## [studio/v0.1.0-alpha.3] - 2026-08-08
+## [0.1.0-alpha.3] - 2026-08-08
 
 ### 重构
 - mock 数据迁移为 JSON seed 数据（assets/data/seed_projects.json），删除 mock_data.dart
@@ -120,7 +120,7 @@
 ### 新增
 - 资产目录 assets/data/，注册于 pubspec.yaml
 
-## [studio/v0.1.0-alpha.2] - 2026-08-08
+## [0.1.0-alpha.2] - 2026-08-08
 
 ### 重构
 - 基于多页面原型（doc/index.html + doc/project.html）重写首页与项目详情页
@@ -136,7 +136,7 @@
 - 内部定价估算：议事决议数据需求点 0.8 万元（成本法×市场法×7折）
 - mock 进度更新：单周示例上线完成，批量整理进行中
 
-## [studio/v0.1.0-alpha.1] - 2026-07-29
+## [0.1.0-alpha.1] - 2026-07-29
 
 ### 重构
 - 基于最新仪表盘原型（cloud4.html）重写首页
@@ -151,7 +151,7 @@
 - 移除 `flutter_bloc`、`provider`、`quanttide_data`、`qtdata_project`
 - 仅保留 Flutter SDK + `cupertino_icons`
 
-## [studio/v0.0.4] - 2026-05-14
+## [0.0.4] - 2026-05-14
 
 ### 变更
 - mock 数据分离为独立模块，按 DRD 更新为工厂产量场景
@@ -159,7 +159,7 @@
 - PipelinePanel 移除动态 title/description，使用硬编码标题
 - 修复 HomePage 缺少 key 参数的 lint 警告
 
-## [studio/v0.0.3] - 2026-05-14
+## [0.0.3] - 2026-05-14
 
 ### 新增
 - DatasetPanel 数据集面板
@@ -172,7 +172,7 @@
 - DataBoard / DataBoardState → ProjectBoard / ProjectBoardState
 - 主页切换为 NavigationRail 布局（看板 + 数据 双页）
 
-## [studio/v0.0.2] - 2026-05-14
+## [0.0.2] - 2026-05-14
 
 ### 新增
 - 集成 provider API，从服务端动态加载数据看板
@@ -183,7 +183,7 @@
 - 首页从硬编码演示数据改为 Provider 数据驱动
 - 依赖 `provider` 状态管理库
 
-## [studio/v0.0.1] - 2026-05-12
+## [0.0.1] - 2026-05-12
 
 ### 新增
 - 数据服务看板原型：需求探索 → 约定启动 → 执行监控 → 验收交付 四列看板

@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [provider/v0.1.3] - 2026-12-09
+## [0.1.3] - 2026-12-09
 
 删掉机器令牌那一层：验证结论归量潮数据云，qtdata 不再接收写入。
 
@@ -10,9 +10,10 @@
 
 - `PUT /api/v1/qtdata/recipe-claims/{id}/acceptance`（写验证结论）、`GET /api/v1/qtdata/recipe-claims/all`（全量台账）
 - `QTDATA_API_TOKEN` 配置与令牌守卫、terraform 变量 `api_token`
+- 删掉 `scripts/run-recipe-market-management.mjs`：它以验证方身份写结论，职责已归数据云的验证任务
 - 认领记录上的 `marks` / `history` / 派生 `verified` / `progress` 字段
 
-## [provider/v0.1.2] - 2026-12-09
+## [0.1.2] - 2026-12-09
 
 配方契约化落地，并把验证职责归位到量潮数据云。
 
@@ -21,12 +22,15 @@
 - 配方契约字段：`goal`、`slots`、`deployment`、`acceptance[]`（每条带 `id` / `standard` / `check` / `evidence`），Lite 详情页按四段渲染；`market-management` 补全为可执行契约
 - 认领与判定接口：`GET/POST /api/v1/qtdata/recipe-claims`、`GET /api/v1/qtdata/recipe-claims/{id}`、`GET /api/v1/qtdata/recipe-claims/all`、`PUT /api/v1/qtdata/recipe-claims/{id}/acceptance`
 - `verified` 与 `progress` 由契约算出：`acceptance` 每条都由验证方判通过且带证据才算 `verified`，否则停在 `progress` 的分数上
+- `scripts/run-recipe-market-management.mjs`：把麦肯锡配方真跑一遍，按五条验收标准判定并把证据写回 provider——第一轮 3/5（解析过窄、发布日期未落地），修好解析与 `post-date` 抽取后第二轮 5/5，两轮十条留痕都在
 
 ### 变更
 
 - 认领走身份云：`owner` / `username` 由 `<api_base_url>/qtcloud-auth/userinfo` 回填，客户端传什么都不采纳；配置项 `QTDATA_API_BASE_URL`（默认 `https://api.quanttide.com`）与 `QTDATA_API_TOKEN`
 - 判定权归跑过一遍的一方：写验证结论与读全量台账要机器令牌（人身份 401）；`by` 语义改为 `verifier`，默认 `qtcloud-data`；`evidence` 必填，改判不覆盖、`history` 追加
 - `scripts/run-recipe-market-management.mjs` 改为验证方代理：机器令牌写结论，不再自己造认领记录
+- 配方实测回流：`market-management` 的步骤按这一轮复跑改准——国际站与国际站都要探（2026-12-09 两边都 200，早前「国际站不可达」属环境差异）、正文链接的 `<a>` 形态与导航筛法、详情页 `post-date` 取发布日期、命中 24 取 7
+- provider 内容契约文档补字段说明
 
 ### 部署
 
@@ -37,7 +41,7 @@
 
 - `provider/v0.0.1` 标签改标为 `provider/v0.1.0`：原标签落在 2026-05-14 的 FastAPI 版提交上，与 CHANGELOG 记录的 v0.1.0（Go 重写，2026-09-24）对不上；现指向 `8d77507`，序列回到 `0.1.0 → 0.1.1 → 0.1.2`
 
-## [provider/v0.1.1] - 2026-12-08
+## [0.1.1] - 2026-12-08
 
 ### Added
 
@@ -57,7 +61,7 @@
 - `docs/` 重排为 user-guide / dev-guide / api-references 三类：新增 [接口参考·内容](docs/api-references/content.md)（载荷字段、状态码、跨域、加一条配方的流程），原 `docs/usage.md` 与根部 `ROADMAP.md` 拆入两类目录；README 与接口参考总表同步
 - `docs/dev-guide/index.md`：目录落位加 `content/` 与 `middleware/`，服务边界由「只做资源存取」改为「资源存取 + 内容只读下发」
 
-## [provider/v0.1.0] - 2026-09-24
+## [0.1.0] - 2026-09-24
 
 Go 重写：Python FastAPI → Go 全量迁移；`examples/dataset-api` 整合进 provider。
 
@@ -84,7 +88,7 @@ Go 重写：Python FastAPI → Go 全量迁移；`examples/dataset-api` 整合�
 
 - store / api / config 单元测试，httptest 覆盖三资源 CRUD 与校验
 
-## [provider/v0.0.1] - 2026-05-14
+## [0.0.1] - 2026-05-14
 
 ### 新增
 
