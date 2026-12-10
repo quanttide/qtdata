@@ -28,7 +28,7 @@ function App() {
         <ClaimProvider>
           <div className="liteApp">
             <header className="liteHeader">
-              <span className="liteBrand">量潮数据 Lite</span>
+              <span className="liteBrand">量潮数据</span>
               <Link to={ROUTE_PATHS.mine} className="liteLink">
                 我的
               </Link>

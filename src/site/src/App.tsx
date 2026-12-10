@@ -14,11 +14,11 @@ const audiences = [
 const strengths = [
   {
     name: '数据工程能力',
-    description: '十年积累的数据工程能力及标准化体系',
+    description: '数据工程能力与标准化体系',
   },
   {
-    name: '产教融合',
-    description: '与量潮课堂共享同一内核：项目经验变成课程内容，培训学员变成项目人力',
+    name: '可验收的交付',
+    description: '每份配方写清来源、交付列与验收判定，交付物可引用出处',
   },
 ]
 
@@ -28,9 +28,7 @@ export default function App() {
       <section className="hero">
         <h1>量潮数据</h1>
         <p className="tagline">数据处理服务与咨询</p>
-        <p className="intro">
-          服务国内外高校科研团队与高新科技企业，卡在需求大而市场供给稀缺的位置上。
-        </p>
+        <p className="intro">服务国内外高校科研团队与高新科技企业。</p>
       </section>
       <section className="clouds">
         <h2>服务对象</h2>

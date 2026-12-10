@@ -4,7 +4,7 @@ import { allRecipes } from '../services/content'
 export default function Home() {
   return (
     <section className="liteList">
-      <h1>Recipes</h1>
+      <h1>配方</h1>
       <ul>
         {allRecipes().map((r) => (
           <li key={r.slug} className="liteItem">

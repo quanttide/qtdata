@@ -1,8 +1,8 @@
 // 认领名单的单一落点：登录后问一次服务端，认领成功即时并入；换号/退出自动作废。
 // 首页、配方详情、「我的」共用同一份名单。
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth } from 'react-quanttide-auth'
-import { claimRecipe, listMyClaims, type Claim } from './claims'
+import { listMyClaims, type Claim } from './claims'
 import { ClaimContext, type ClaimContextValue } from './claimContextValue'
 
 export function ClaimProvider({ children }: { children: ReactNode }) {
@@ -29,26 +29,12 @@ export function ClaimProvider({ children }: { children: ReactNode }) {
     }
   }, [token])
 
-  const claim = useCallback(
-    async (input: { recipe: string; org: string; source: string; compute: string; output: string }) => {
-      if (!token) throw new Error('请先登录再认领')
-      const row = await claimRecipe(token, input)
-      setRoster((prev) => {
-        const rest = prev.rows.filter((r) => r.recipe !== row.recipe)
-        return { token: prev.token, rows: [...rest, row] }
-      })
-      return row
-    },
-    [token],
-  )
-
   const value = useMemo<ClaimContextValue>(
     () => ({
       rows: roster.rows,
       claimOf: (slug: string) => roster.rows.find((row) => row.recipe === slug),
-      claim,
     }),
-    [roster.rows, claim],
+    [roster.rows],
   )
 
   return <ClaimContext.Provider value={value}>{children}</ClaimContext.Provider>

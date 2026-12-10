@@ -4,9 +4,13 @@
 
 ## 状态
 
-只留壳：配方内容（目录、归属、摘要、状态、六步实做方案）全部由 `qtdata-provider` 的 `GET /content` 下发，本端不存任何配方数据。装载期给骨架，失败可重试，版本不兼容时给原因不猜字段。
+只留壳：配方内容（目录、归属、摘要、状态、目标、槽位、本单接入、步骤、验收标准、输入输出）全部由 `qtdata-provider` 的 `GET /content` 下发，本端不存任何配方数据。装载期给骨架，失败可重试，版本不兼容时给原因不猜字段；503（持久层没这份内容）按「内容暂时不可用」提示，不说成冷启动。
 
-当前上架一条：**获取麦肯锡官网的营销案例**（market-management 营销管理，`status: wip`）。改内容 = 改 provider 的 `internal/content/data/recipes.json` 再发一版 provider，本端不用重部署。
+当前线上两条：**获取麦肯锡官网的营销案例**（market-management 营销管理）、**PSID 变量可用性采集**（dataset-profile 数据集档案）。
+
+上架一条配方 = 用 `qtdata-content` 把注册表导进持久层，不发版、不重启 provider，本端也不用重部署。
+
+认领填写不在本端：lite 只读认领结果，填写入口归观测面（studio）。
 
 「我的」页已接入量潮账号（npm 包 `quanttide-auth`）：未登录显登录表单，已登录显账号信息与退出。
 

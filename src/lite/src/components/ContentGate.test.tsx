@@ -31,7 +31,7 @@ describe('内容闸门', () => {
     await waitFor(() => expect(screen.getByText('配方列表')).toBeInTheDocument())
   })
 
-  it('504 提示内容服务唤醒，可重试成功', async () => {
+  it('504 提示内容服务连不上，可重试成功', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 504, json: async () => ({}) })
@@ -44,9 +44,25 @@ describe('内容闸门', () => {
       </ContentGate>,
     )
 
-    await waitFor(() => expect(screen.getByText('内容服务正在唤醒，稍后再试')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('内容服务暂时连不上，稍后再试')).toBeInTheDocument())
     fireEvent.click(screen.getByRole('button', { name: '重新加载' }))
     await waitFor(() => expect(screen.getByText('配方列表')).toBeInTheDocument())
+  })
+
+  it('503 按内容缺失提示，不说成冷启动唤醒', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })),
+    )
+
+    render(
+      <ContentGate>
+        <p>配方列表</p>
+      </ContentGate>,
+    )
+
+    await waitFor(() => expect(screen.getByText('内容暂时不可用，稍后再试')).toBeInTheDocument())
+    expect(screen.queryByText(/唤醒/)).toBeNull()
   })
 
   it('版本不兼容时给出具体原因，不渲染内容', async () => {

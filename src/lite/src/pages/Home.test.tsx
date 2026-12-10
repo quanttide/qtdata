@@ -53,15 +53,16 @@ describe('数据 recipes lite', () => {
   it('首页是 recipes 列表，按 belongsTo 分成打包单元', () => {
     renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '配方' })).toBeInTheDocument()
     const link = screen.getByRole('link', { name: /示例配方甲/ })
     expect(link).toHaveAttribute('href', '/recipes/demo-alpha')
   })
 
-  it('recipes/demo-alpha 详情给出目标、步骤与验收标准', () => {
+  it('配方详情给出目标、步骤与验收标准', () => {
     renderAt('/recipes/demo-alpha')
 
-    expect(screen.getByText('recipes/demo-alpha')).toBeInTheDocument()
+    // 路由键不上页面：访客看的是配方名与所属分组，不是内部 slug
+    expect(screen.queryByText('recipes/demo-alpha')).toBeNull()
     expect(screen.getByText('demo-group 示例分组')).toBeInTheDocument()
 
     // 步骤只数「步骤」那一节：验收标准也是列表，别混在一起数
@@ -88,6 +89,6 @@ describe('数据 recipes lite', () => {
   it('未知配方回首页', () => {
     renderAt('/recipes/nope')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '配方' })).toBeInTheDocument()
   })
 })

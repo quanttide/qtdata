@@ -10,8 +10,12 @@ type State =
 
 function messageOf(err: unknown): string {
   if (err instanceof ContentError) {
-    if (err.status === 502 || err.status === 503 || err.status === 504) {
-      return '内容服务正在唤醒，稍后再试'
+    // 503 是持久层没有这份内容，不是冷启动；别把它说成「等一会儿就好」
+    if (err.status === 503) {
+      return '内容暂时不可用，稍后再试'
+    }
+    if (err.status === 502 || err.status === 504) {
+      return '内容服务暂时连不上，稍后再试'
     }
     return err.message
   }

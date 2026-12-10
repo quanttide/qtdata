@@ -20,7 +20,6 @@ export default function RecipeDetail() {
       <Link to="/" className="liteBack">
         ← Recipes
       </Link>
-      <p className="liteTag">recipes/{recipe.slug}</p>
       <p className="liteItemTag">{recipe.belongsTo}</p>
       <h1>{recipe.name}</h1>
       <p>{recipe.summary}</p>

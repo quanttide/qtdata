@@ -16,13 +16,13 @@ describe('页面渲染冒烟', () => {
   it('首页渲染品牌', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
-    expect(screen.getAllByText('量潮数据 Lite').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('量潮数据').length).toBeGreaterThan(0)
   })
 
   it('未知路径重定向到首页', () => {
     window.history.pushState({}, '', '/whatever')
     render(<App />)
-    expect(screen.getAllByText('量潮数据 Lite').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('量潮数据').length).toBeGreaterThan(0)
   })
 
   it('无导航菜单与配置项', () => {

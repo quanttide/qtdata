@@ -4,13 +4,6 @@ import type { Claim } from './claims'
 export interface ClaimContextValue {
   rows: Claim[]
   claimOf: (slug: string) => Claim | undefined
-  claim: (input: {
-    recipe: string
-    org: string
-    source: string
-    compute: string
-    output: string
-  }) => Promise<Claim>
 }
 
 export const ClaimContext = createContext<ClaimContextValue | null>(null)
