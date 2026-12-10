@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-10
+
+### 变更
+
+- **路径去掉 `/api/v1/qtdata` 前缀**：`/datasets`、`/projects`、`/tasks`、`/recipe-claims` 落到根（`/content`、`/health` 本就在根）。禁止 `/api/v1/` 与 `qtdata` 段——`/qtdata/api/v1/qtdata/recipe-claims` 这种双段路径不再存在
+- 网关同步：外部 `/qtdata/*` 后端路径改为新路径，旧 `/qtdata/api/v1/qtdata/*` 三条下线（已发布 API 不许改路径，只能下线→删除→新建）
+
+### 新增
+
+- `GET /recipe-claims/all`：全量认领，观测面（studio）的数据源。未登录 401，登录即可读全量；暂不区分角色——身份云 userinfo 没有角色字段，角色口径定了再收，不自造 admin 语义
+
 ## [0.1.3] - 2026-12-09
 
 删掉机器令牌那一层：验证结论归量潮数据云，qtdata 不再接收写入。

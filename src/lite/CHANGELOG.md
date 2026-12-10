@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-10
+
+### 变更
+
+- 认领接口调用路径改新：`/api/v1/qtdata/recipe-claims` → `/recipe-claims`（provider 去掉前缀后的路径）；base 不变，仍是 `https://api.quanttide.com/qtdata`
+
 ## [0.1.4] - 2026-12-10
 
 ### Fixed
