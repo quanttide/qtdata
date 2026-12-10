@@ -9,6 +9,7 @@ package api
 // 接口：
 //   - POST /recipe-claims        认领（身份云 Bearer）
 //   - GET  /recipe-claims        我认领的（身份云 Bearer）
+//   - GET  /recipe-claims/all    全量认领，观测面的数据源（身份云 Bearer）
 //   - GET  /recipe-claims/{id}   单条（限本人）
 
 import (
@@ -59,10 +60,12 @@ func NewRecipeClaimHandler(st store.Store, auth *identity.Client, catalog Recipe
 	return &RecipeClaimHandler{Store: st, Auth: auth, Catalog: catalog, Now: time.Now}
 }
 
-// RegisterRecipeClaimRoutes 挂载三个端点。
+// RegisterRecipeClaimRoutes 挂载四个端点。
 func RegisterRecipeClaimRoutes(mux *http.ServeMux, h *RecipeClaimHandler) {
 	mux.HandleFunc("POST /recipe-claims", h.create)
 	mux.HandleFunc("GET /recipe-claims", h.listMine)
+	// 字面段 /all 优先于 {id} 通配（Go 1.22 ServeMux 规则），不会被单条读截走
+	mux.HandleFunc("GET /recipe-claims/all", h.listAll)
 	mux.HandleFunc("GET /recipe-claims/{id}", h.get)
 }
 
@@ -133,6 +136,21 @@ func (h *RecipeClaimHandler) listMine(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	WriteJSON(w, claimListResponse{Claims: mine}, http.StatusOK)
+}
+
+// listAll 读全量认领：观测面（studio）要看所有企业认领了什么、槽位填了什么。
+// 未登录一律 401，不会公开；暂不区分角色——身份云 userinfo 没有角色字段，
+// 角色口径定了再收，不自造 admin 语义。
+func (h *RecipeClaimHandler) listAll(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authenticateUser(w, r); !ok {
+		return
+	}
+	claims, err := h.loadClaims()
+	if err != nil {
+		WriteError(w, "INTERNAL_ERROR", "failed to list recipe claims", http.StatusInternalServerError)
+		return
+	}
+	WriteJSON(w, claimListResponse{Claims: claims}, http.StatusOK)
 }
 
 // get 读一条认领：人身份只能读自己认领的。

@@ -16,6 +16,13 @@ import (
 // newRecipeServer 起一个 provider：身份云用假上游。
 func newRecipeServer(t *testing.T) http.Handler {
 	t.Helper()
+	h, _ := newRecipeServerWithStore(t)
+	return h
+}
+
+// newRecipeServerWithStore 同上，另给 store——跨 owner 的用例要直接写库造数据。
+func newRecipeServerWithStore(t *testing.T) (http.Handler, store.Store) {
+	t.Helper()
 
 	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/userinfo" {
@@ -42,7 +49,7 @@ func newRecipeServer(t *testing.T) http.Handler {
 
 	mux := http.NewServeMux()
 	RegisterRecipeClaimRoutes(mux, NewRecipeClaimHandler(st, identity.New(auth.URL), catalog))
-	return mux
+	return mux, st
 }
 
 func call(t *testing.T, h http.Handler, method, path, body, authorization string) *httptest.ResponseRecorder {
@@ -155,5 +162,57 @@ func TestClaimScopedToOneOwner(t *testing.T) {
 	rec = call(t, h, http.MethodGet, "/recipe-claims/"+claim.ID, "", "")
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("无凭据读单条应 401，实得 %d", rec.Code)
+	}
+}
+
+func TestAllListRequiresIdentity(t *testing.T) {
+	h := newRecipeServer(t)
+	call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
+
+	rec := call(t, h, http.MethodGet, "/recipe-claims/all", "", "Bearer good-token")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "market-management") {
+		t.Fatalf("登录后应读到全量认领：%d %s", rec.Code, rec.Body.String())
+	}
+
+	rec = call(t, h, http.MethodGet, "/recipe-claims/all", "", "")
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("无凭据读全量应 401，实得 %d", rec.Code)
+	}
+}
+
+func TestAllListSpansOwners(t *testing.T) {
+	h, st := newRecipeServerWithStore(t)
+	call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
+
+	// 观测面要看到别家的那条：直接写库（身份云那边的登录人是 sub-1）
+	other := model.RecipeClaim{
+		ID:        "c-other",
+		Recipe:    "market-management",
+		Org:       "别家企业",
+		Source:    "来源页",
+		Compute:   "容器",
+		Output:    "JSON",
+		Owner:     "sub-2",
+		Username:  "别家的人",
+		CreatedAt: "2026-12-10T00:00:00Z",
+	}
+	data, err := json.Marshal(other)
+	if err != nil {
+		t.Fatalf("编码别家认领: %v", err)
+	}
+	if _, err := st.Create(recipeClaimsCollection, data); err != nil {
+		t.Fatalf("写入别家认领: %v", err)
+	}
+
+	rec := call(t, h, http.MethodGet, "/recipe-claims/all", "", "Bearer good-token")
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK || !strings.Contains(body, "别家企业") || !strings.Contains(body, "试点企业") {
+		t.Fatalf("全量应跨 owner：%d %s", rec.Code, body)
+	}
+
+	// 对照：我认领的不能混进别人的
+	rec = call(t, h, http.MethodGet, "/recipe-claims", "", "Bearer good-token")
+	if strings.Contains(rec.Body.String(), "别家企业") {
+		t.Fatalf("我的认领不该混入别人的：%s", rec.Body.String())
 	}
 }
