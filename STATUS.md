@@ -1,9 +1,9 @@
 # qtdata 状态报告
 
-> 更新日期：2026-09-24
+> 更新日期：2026-12-10
 > 仓库：quanttide/qtdata
-> 最新 commit：7f2e811 (2026-09-10)
-> 版本记录：`src/cli/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
+> 最新 commit：a7a1cbd (2026-12-09)
+> 版本记录：`src/cli/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
 
 ## 业务定位（2026-09-04 确认）
 
@@ -16,8 +16,9 @@ qtdata 的业务模式是**组合积木**——可拼装、按需组合，而非
 | Scope | 目录 | 最新版本 | 状态 |
 |-------|------|---------|------|
 | CLI | `src/cli` | 0.1.0（无 tag，CHANGELOG 记 `v0.0.1`） | 骨架，2026-06-23 后未再改动 |
-| Provider | `src/provider` | 0.1.0（Go 重写；tag `provider/v0.0.1` 为 Python 版） | Go 服务端，三资源 CRUD + filestore 持久化 |
-| Studio | `src/studio` | 0.1.0-beta.4（2026-08-08） | 最新活跃组件，入口 `studio.data.quanttide.com` |
+| Provider | `src/provider` | provider/v0.1.3（2026-12-09；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + filestore 持久化 |
+| Studio | `src/studio` | studio/v0.1.0（2026-09-24） | 观测面展示件，入口 `studio.data.quanttide.com` |
+| Lite | `src/lite` | lite/v0.1.3（2026-12-08） | 对外轻量消费面，入口 `lite.data.quanttide.com` |
 | Site | `src/site` | 0.1.0（2026-09-08，无 tag） | 首页已建，未部署 |
 
 ### CLI
@@ -30,7 +31,11 @@ Go 服务端（stdlib net/http，模块 `qtdata-provider`）：`cmd/server` 装�
 
 ### Studio
 
-Flutter 客户端。详情页为 5 Tab（总览/数据/项目/商务/资产）；`lib/` 按域分：**project / data / business / asset 四域 + 跨域 `app/`**（2026-09-24 落，每个域内 `models/ views/ screens/`）；数据来自 `assets/data/seed_projects.json`；已做移动端适配（<640px 隐藏侧栏）。最后发布 `studio/v0.1.0-beta.4`（2026-08-08）；入口 `studio.data.quanttide.com`（2026-09-24 起），CI 在 `studio/*` tag 上构建部署、分支与 PR 上跑门禁（format + analyze + test）。
+Flutter 客户端。详情页为 5 Tab（总览/数据/项目/商务/资产）；`lib/` 按域分：**project / data / business / asset 四域 + 跨域 `app/`**（2026-09-24 落，每个域内 `models/ views/ screens/`）；数据来自 `assets/data/seed_projects.json`；已做移动端适配（<640px 隐藏侧栏）。最后发布 `studio/v0.1.0`（2026-09-24）；入口 `studio.data.quanttide.com`（2026-09-24 起），CI 在 `studio/*` tag 上构建部署、分支与 PR 上跑门禁（format + analyze + test）。
+
+### Lite
+
+React 19 + Vite 静态站（照 qtclass lite 惯例），对外轻量消费面：内容从 provider `/content` 装载（版本闸门 + 按 slug 取配方），登录态走 `quanttide-auth`；CI 在 `lite/*` tag 上构建部署到 OSS 桶 `qtdata-lite`，域名 `lite.data.quanttide.com`。最后发布 `lite/v0.1.3`（2026-12-08）。
 
 ### Site
 
