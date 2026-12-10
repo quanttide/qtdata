@@ -6,6 +6,6 @@
 
 - [介绍](intro/index.md) —— 卖的是什么、谁在用、一条配方从哪来到哪去
 - [用户指南](user-guide/index.md) —— 三个入口、怎么读一条配方、认领与验收
-- [API参考](api-references/provider.md) —— 端点、内容载荷、认领记录、错误码
 - [开发者指南](dev-guide/index.md) —— 代码落位、一次请求走哪几段、存储与内容纪律
 - [部署](dev-guide/deployment.md) —— 三端落点、发版与上线一条配方
+- [API参考](api-references/provider.md) —— 端点、内容载荷、认领记录、错误码
