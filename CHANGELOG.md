@@ -4,6 +4,7 @@
 
 ### 变更
 
+- 文档站上线：`docs/` 按 qtconsult 体例成站（介绍、用户指南、API参考、开发者指南、部署），`docs/*` tag 构建 MyST 站并上传 OSS、刷新 CDN，入口 <https://docs.data.quanttide.com>（首版 docs/v0.1.0-alpha.1）
 - 配方数据不再随 provider 版本走：内容放持久层、按请求读出，上线一条配方只需导入数据，不发版、不重启；新增 `qtdata-content` 导入导出命令
 - 数据集 / 项目 / 任务改为持久存储，服务重启不丢
 
