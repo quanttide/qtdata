@@ -1,4 +1,4 @@
-// 配方模型：字段与 provider 的 internal/content/data/recipes.json 一致。
+// 配方模型：字段与 provider 下发的 GET /content 载荷一致。
 // lite 只留壳，内容由 qtdata-provider 下发，这里不存任何配方数据。
 //
 // 配方是标准化单元的契约：槽位与产品分开——槽位固定三个，具体产品写在 deployment 里，

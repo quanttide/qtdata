@@ -26,7 +26,7 @@ void main() {
       {
         'id': 'c-1',
         'recipe': 'demo-alpha',
-        'org': '试点企业',
+        'org': '示例企业',
         'source': '国际站',
         'compute': '容器',
         'output': 'JSON 元数据',
@@ -78,7 +78,7 @@ void main() {
     await pumpClaims(tester, api);
 
     expect(seen.single, 'GET /recipe-claims/all');
-    expect(find.text('试点企业'), findsOneWidget);
+    expect(find.text('示例企业'), findsOneWidget);
     expect(find.text('别家企业'), findsOneWidget);
     expect(find.text('JSON 元数据'), findsOneWidget);
   });
@@ -112,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(seen, ['/recipe-claims/all', '/recipe-claims']);
-    expect(find.text('试点企业'), findsOneWidget);
+    expect(find.text('示例企业'), findsOneWidget);
     expect(find.text('别家企业'), findsNothing);
   });
 

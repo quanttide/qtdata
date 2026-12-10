@@ -1,4 +1,4 @@
-/// 配方：字段与 provider 的 `internal/content/data/recipes.json` 一致。
+/// 配方：字段与 provider 下发的 `GET /content` 载荷一致。
 ///
 /// studio 不存配方数据，内容全部由 `GET /content` 下发——与 lite 同一份契约，
 /// 改内容 = 改 JSON 再发一版 provider，两端都不用重部署。
