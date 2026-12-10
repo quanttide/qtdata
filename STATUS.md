@@ -2,7 +2,7 @@
 
 > 更新日期：2026-12-10
 > 仓库：quanttide/qtdata
-> 最新 commit：a7a1cbd (2026-12-09)
+> 最新 commit：2f16a68 (2026-12-10)
 > 版本记录：`src/cli/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
 
 ## 业务定位（2026-09-04 确认）
