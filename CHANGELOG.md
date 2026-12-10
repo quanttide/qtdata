@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### 发布工程
+
+- CHANGELOG 版本标题统一为裸版本（`## [0.1.3]`）：provider / studio 原带 scope 前缀，`qtcloud-devops` 按剥掉 scope 的裸版本查，导致 provider 恒报「版本冲突」、studio 解析失败使 audit 假通过且 Release notes 为空
+- 补齐缺失的 GitHub Release：`provider/v0.1.0`–`v0.1.3`、`lite/v0.1.0`–`v0.1.3`、`studio/v0.0.1` 共 9 个，notes 取自 CHANGELOG；studio 既有 Release 的空 body 全部补齐，27 个 tag 的 body 与 CHANGELOG 一致
+- 14 个 alpha / beta / rc Release 补标 Pre-release（此前只有 alpha.1 标了），预发布不再显示为正式版
+
 ### 运维
 
 - 网关补认领三支路由（`/qtdata/api/v1/qtdata/recipe-claims` 及 `{id}`），透传 `Authorization`；此前这些路径走网关一律 404。台账与写结论两支已随 v0.1.3 一并下架删除（先 `AbolishApi` 再 `DeleteApi`，直接删会报 `DependencyViolationApi`）
