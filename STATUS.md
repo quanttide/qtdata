@@ -2,7 +2,7 @@
 
 > 更新日期：2026-12-10
 > 仓库：quanttide/qtdata
-> 最新 commit：88c1d84 (2026-12-10)
+> 最新 commit：0973ec5 (2026-12-10)
 > 版本记录：`CHANGELOG.md`、`src/cli/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
 
 ## 业务定位（2026-09-04 确认）
@@ -17,7 +17,7 @@ qtdata 的业务模式是**组合积木**——可拼装、按需组合，而非
 |-------|------|---------|------|
 | Root | 仓库根 | v0.1.0（2026-12-10） | 仓库级记录（发布工程、运维），组件变更归各组件 CHANGELOG |
 | CLI | `src/cli` | 0.1.0（无 tag，CHANGELOG 记 `v0.0.1`） | 骨架，2026-06-23 后未再改动 |
-| Provider | `src/provider` | provider/v0.1.4（2026-12-10；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + 内容下发 + 认领，filestore 持久化 |
+| Provider | `src/provider` | provider/v0.1.5（2026-12-10；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + 内容下发 + 认领；内容与领域记录同走持久层（file / oss），配方不再硬编码进二进制 |
 | Studio | `src/studio` | studio/v0.1.1（2026-12-10） | 观测面：配方链路，入口 `studio.data.quanttide.com` |
 | Lite | `src/lite` | lite/v0.1.5（2026-12-10） | 对外轻量消费面，入口 `lite.data.quanttide.com` |
 | Site | `src/site` | 0.1.0（2026-09-08，无 tag） | 首页已建，未部署 |
