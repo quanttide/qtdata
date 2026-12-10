@@ -2,8 +2,8 @@
 
 > 更新日期：2026-12-10
 > 仓库：quanttide/qtdata
-> 最新 commit：2f16a68 (2026-12-10)
-> 版本记录：`src/cli/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
+> 最新 commit：c256996 (2026-12-10)
+> 版本记录：`CHANGELOG.md`、`src/cli/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
 
 ## 业务定位（2026-09-04 确认）
 
@@ -15,6 +15,7 @@ qtdata 的业务模式是**组合积木**——可拼装、按需组合，而非
 
 | Scope | 目录 | 最新版本 | 状态 |
 |-------|------|---------|------|
+| Root | 仓库根 | v0.1.0（2026-12-10） | 仓库级记录（发布工程、运维），组件变更归各组件 CHANGELOG |
 | CLI | `src/cli` | 0.1.0（无 tag，CHANGELOG 记 `v0.0.1`） | 骨架，2026-06-23 后未再改动 |
 | Provider | `src/provider` | provider/v0.1.3（2026-12-09；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + filestore 持久化 |
 | Studio | `src/studio` | studio/v0.1.0（2026-09-24） | 观测面展示件，入口 `studio.data.quanttide.com` |
@@ -97,4 +98,3 @@ React 19 + TypeScript + Vite 展示站，技术栈对齐 qtclass-site。首页�
 2. CLI 自 2026-06-25 后无改动——它却是「需求拆解」唯一实现落点
 3. Provider 无持久化 + Studio 用 seed JSON → 端到端跑不了真实数据链路
 4. tag 与工程文件版本号不一致（CLI：无 tag / CHANGELOG 记 v0.0.1 / Cargo.toml 已是 0.1.0）
-5. 仓库级 CHANGELOG 停在 0.0.1，未随 studio/site 发布更新
