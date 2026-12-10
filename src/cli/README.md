@@ -28,4 +28,4 @@ qtdata
 
 ## 开发
 
-实现状态、待办与达成标志见 [docs/dev-guide/路线图](docs/dev-guide/roadmap.md)；代码落位与一次转换怎么走见 [docs/dev-guide/](docs/dev-guide/index.md)。README 原有四条验收标准已移入路线图，不在此重复。
+实现状态、待办与达成标志见 [ROADMAP.md](ROADMAP.md)；代码落位与一次转换怎么走见 [docs/dev-guide/](docs/dev-guide/index.md)。README 原有四条验收标准已移入路线图，不在此重复。

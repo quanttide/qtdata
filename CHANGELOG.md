@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### 文档
+
+- ROADMAP 归位各 scope 顶层（`src/{cli,lite,provider,studio,site}/ROADMAP.md`、`tests/`、`tests/screens/`），禁止再放 `docs/dev-guide/`：存量 6 个全部迁出、移空的 dev-guide 目录已清，引用同步到 README 与 AGENTS 文档索引
+- AGENTS 文档索引清掉三行指向已删除文件的条目（根 `ROADMAP.md`、`docs/pmd/`、`docs/ixd/`），补上 cli 与 site 两行
+
 ## [0.1.0] - 2026-12-10
 
 ### 发布工程

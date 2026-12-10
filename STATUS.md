@@ -73,7 +73,7 @@ React 19 + TypeScript + Vite 展示站，技术栈对齐 qtclass-site。首页�
 | 文件 | 规划 | 与实现的符合度 |
 |------|------|--------------|
 | `src/cli/ROADMAP.md` | 四阶段：CLI 框架 → Scope → Quotation → Delivery | 全部未勾选；四命令已有骨架——ROADMAP 记的是「要做成什么」，实现停在骨架 |
-| `src/studio/docs/dev-guide/roadmap.md` | 2026-12-10 推翻重写：观测对象从项目看板换成配方链路（配方→认领→执行→验收） | 新规划待执行；一段（依赖 A 全量认领读接口、依赖 B 验收数据源）未开始，旧的「qtdata-data 包 + 页面路由」规划作废 |
+| `src/studio/ROADMAP.md` | 2026-12-10 推翻重写：观测对象从项目看板换成配方链路（配方→认领→执行→验收） | 新规划待执行；一段（依赖 A 全量认领读接口、依赖 B 验收数据源）未开始，旧的「qtdata-data 包 + 页面路由」规划作废 |
 | `src/provider/ROADMAP.md` | 数据处理 API + 资产 API + 持久化 | 持久化已完成（filestore，2026-09-24 Go 重写）；数据处理与资产 API 未开始；包名写 `qtdata-process`，与 studio 的 `qtdata-data` 不一致 |
 | `src/site/ROADMAP.md` | v0.1.0 首页 + 部署链路；v0.2.0 服务详情页 + 内容契约化 | 首页 ✅，其余未开始（唯一与实现对齐的 ROADMAP） |
 | `tests/ROADMAP.md` | P2 基础设施（conftest/screens/utils）、P3 场景层 | 均未勾选 |

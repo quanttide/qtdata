@@ -22,7 +22,7 @@ model（Project / Task / QtDataDataset）+ api（三个资源复用同一套五�
 
 - [使用指南](docs/user-guide/index.md)——怎么启动、怎么配置、真命令走一遍；
 - [接口参考](docs/api-references/index.md)——路由、字段、状态码与错误码，一资源一篇；
-- [开发指南](docs/dev-guide/index.md)——目录落位、请求怎么走、加一个资源、服务边界；[路线图](docs/dev-guide/roadmap.md)同在此。
+- [开发指南](docs/dev-guide/index.md)——目录落位、请求怎么走、加一个资源、服务边界；[路线图](ROADMAP.md)在仓根。
 
 ## 启动
 

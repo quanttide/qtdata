@@ -31,15 +31,17 @@
 
 | 文档 | 用途 |
 |------|------|
-| `ROADMAP.md` | 项目路线图：数据页面、资产页面 |
+| `src/cli/ROADMAP.md` | CLI 路线图 |
+| `src/lite/ROADMAP.md` | Lite 端路线图 |
+| `src/provider/ROADMAP.md` | Provider 服务端路线图 |
+| `src/site/ROADMAP.md` | 首页站路线图 |
+| `src/studio/ROADMAP.md` | Studio 客户端路线图 |
 | `tests/ROADMAP.md` | E2E 测试路线图 |
 | `tests/screens/ROADMAP.md` | 页面层路线图 |
-| `src/studio/ROADMAP.md` | Studio 客户端路线图 |
-| `src/provider/ROADMAP.md` | Provider 服务端路线图 |
-| `src/lite/ROADMAP.md` | Lite 端路线图 |
 | `tests/README.md` | 测试体系约定 |
-| `docs/pmd/index.md` | 项目管理文档：当前问题与方案定位 |
-| `docs/ixd/data_screen.md` | 数据页面交互设计 |
+| `docs/dev-guide/index.md` | 业务线拆解（用户故事地图与五篇场景） |
 | `.quanttide/journal/` | 按日期存档的会话记录，不限话题 |
+
+> **路线图落点**：ROADMAP 一律放各 scope 顶层，**禁止放进 `docs/dev-guide/`**——那里只放开发指南（index、场景、规范）。2026-12-10 起执行，存量已全部迁出，空目录已清。
 
 
