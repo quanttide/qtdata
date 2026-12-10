@@ -1,40 +1,19 @@
-import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { useAuth } from 'react-quanttide-auth'
 import { getRecipe } from '../services/content'
 import { useClaims } from '../services/claimContextValue'
 
 // 配方详情：槽位与产品分开——槽位固定三个，产品写在「本单接入」；
 // 验收标准带「怎么判」与「留什么证据」，换客户只改本单接入那一段。
+// 认领不在本端做：这里只读认领结果，填写入口在观测面（studio）。
 export default function RecipeDetail() {
   const { slug } = useParams()
-  const { token } = useAuth()
-  const { claimOf, claim } = useClaims()
-  const [form, setForm] = useState({ org: '', source: '', compute: '', output: '' })
-  const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const { claimOf } = useClaims()
 
   const recipe = slug ? getRecipe(slug) : undefined
   if (!recipe) return <Navigate to="/" replace />
 
   const row = claimOf(recipe.slug)
   const status = row ? '已认领' : '未认领'
-
-  const onClaim = async () => {
-    setNotice(null)
-    if (!token) {
-      setNotice('登录后才能认领')
-      return
-    }
-    setBusy(true)
-    try {
-      await claim({ recipe: recipe.slug, ...form })
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : '认领没成功')
-    } finally {
-      setBusy(false)
-    }
-  }
 
   return (
     <section className="liteCard">
@@ -52,46 +31,26 @@ export default function RecipeDetail() {
           <p>{recipe.goal}</p>
         </section>
       )}
-      {recipe.slots && (
+      {recipe.slots && row && (
         <section className="liteSection">
           <h2>本单接入</h2>
-          {row ? (
-            <dl className="liteDeployment">
-              <div>
-                <dt>{recipe.slots.source}</dt>
-                <dd>{row.source}</dd>
-              </div>
-              <div>
-                <dt>{recipe.slots.compute}</dt>
-                <dd>{row.compute}</dd>
-              </div>
-              <div>
-                <dt>{recipe.slots.output}</dt>
-                <dd>{row.output}</dd>
-              </div>
-            </dl>
-          ) : (
-            <div className="liteClaimBox">
-              {(['org', 'source', 'compute', 'output'] as const).map((field) => (
-                <label key={field}>
-                  {field === 'org' ? '企业名' : recipe.slots![field]}
-                  <input
-                    value={form[field]}
-                    onChange={(event) => setForm({ ...form, [field]: event.target.value })}
-                  />
-                </label>
-              ))}
-              <button type="button" onClick={() => void onClaim()} disabled={busy}>
-                {token ? '认领这份配方' : '登录后认领'}
-              </button>
+          <dl className="liteDeployment">
+            <div>
+              <dt>{recipe.slots.source}</dt>
+              <dd>{row.source}</dd>
             </div>
-          )}
-          {row && (
-            <p className="liteMarkBy">
-              已认领：{row.org || '未填企业'} · 认领人 {row.username}
-            </p>
-          )}
-          {notice && <p className="liteError">{notice}</p>}
+            <div>
+              <dt>{recipe.slots.compute}</dt>
+              <dd>{row.compute}</dd>
+            </div>
+            <div>
+              <dt>{recipe.slots.output}</dt>
+              <dd>{row.output}</dd>
+            </div>
+          </dl>
+          <p className="liteMarkBy">
+            已认领：{row.org || '未填企业'} · 认领人 {row.username}
+          </p>
         </section>
       )}
       <section className="liteSection">

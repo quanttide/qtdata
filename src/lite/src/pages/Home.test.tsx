@@ -58,7 +58,7 @@ describe('数据 recipes lite', () => {
     expect(link).toHaveAttribute('href', '/recipes/demo-alpha')
   })
 
-  it('recipes/demo-alpha 详情给出目标、本单接入、步骤与验收标准', () => {
+  it('recipes/demo-alpha 详情给出目标、步骤与验收标准', () => {
     renderAt('/recipes/demo-alpha')
 
     expect(screen.getByText('recipes/demo-alpha')).toBeInTheDocument()
@@ -66,7 +66,6 @@ describe('数据 recipes lite', () => {
 
     // 步骤只数「步骤」那一节：验收标准也是列表，别混在一起数
     expect(screen.getByRole('heading', { level: 2, name: '目标' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: '本单接入' })).toBeInTheDocument()
     const steps = screen.getByRole('heading', { level: 2, name: '步骤' }).parentElement!
     expect(steps.querySelectorAll('li')).toHaveLength(3)
     expect(steps.querySelector('li')).toHaveTextContent(/步骤一/)
@@ -76,6 +75,14 @@ describe('数据 recipes lite', () => {
     expect(acceptance).toHaveTextContent(/怎么判/)
     // 验收标准只讲怎么判与留什么证：结论在数据云那边，页面不给勾选
     expect(acceptance.querySelectorAll('input')).toHaveLength(0)
+  })
+
+  it('认领入口不在 lite：未认领时不给表单，也不给按钮', () => {
+    renderAt('/recipes/demo-alpha')
+
+    expect(screen.queryByRole('heading', { level: 2, name: '本单接入' })).toBeNull()
+    expect(document.querySelectorAll('form, input')).toHaveLength(0)
+    expect(screen.queryByRole('button', { name: /认领/ })).toBeNull()
   })
 
   it('未知配方回首页', () => {

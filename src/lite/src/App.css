@@ -438,39 +438,6 @@
   margin: 8px 0;
 }
 
-.liteClaimBox {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: flex-end;
-}
-
-.liteClaimBox label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  color: #5b6472;
-}
-
-.liteClaimBox input {
-  border: 1px solid #e6e9f0;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 14px;
-  min-width: 180px;
-}
-
-.liteClaimBox button {
-  border: 1px solid #10356b;
-  background: #10356b;
-  color: #fff;
-  border-radius: 8px;
-  padding: 7px 14px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
 .liteVerdict {
   color: #b25e09;
   font-size: 13px;
