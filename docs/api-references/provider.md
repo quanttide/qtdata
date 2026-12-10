@@ -1,0 +1,104 @@
+# 数据接口
+
+qtdata 的接口做两件事：读配方内容、记认领。请求与响应都是 JSON。
+
+## 基址与约定
+
+| 项 | 值 |
+|:---|:---|
+| 基址 | `https://api.quanttide.com/qtdata` |
+| 鉴权 | 读内容匿名；认领要身份云 Bearer token |
+| 跨域 | 服务端自己放行浏览器来源，`OPTIONS` 预检返回 204 |
+| 成功响应 | JSON |
+| 失败响应 | `{"error": "..."}` 或 `{"code": "...", "message": "..."}` |
+
+## 端点
+
+| 方法 | 路径 | 说明 |
+|:-----|:-----|:-----|
+| GET | `/health` | 健康检查，回 `{"status":"ok"}` |
+| GET | `/content` | 内容下发：配方注册表 + `version`，见下节 |
+| GET/POST | `/datasets` | 数据集列表 / 新建 |
+| GET/PUT/DELETE | `/datasets/{id}` | 单条数据集 |
+| GET/POST | `/projects` | 项目列表 / 新建 |
+| GET/PUT/DELETE | `/projects/{id}` | 单个项目 |
+| GET/POST | `/tasks` | 任务列表 / 新建 |
+| GET/PUT/DELETE | `/tasks/{id}` | 单个任务 |
+| POST | `/recipe-claims` | 认领一份配方（身份云 Bearer） |
+| GET | `/recipe-claims` | 我认领的（身份云 Bearer） |
+| GET | `/recipe-claims/all` | 全量认领，观测面的数据源（身份云 Bearer） |
+| GET | `/recipe-claims/{id}` | 单条认领（限本人） |
+
+## 内容载荷
+
+`GET /content` 一次下发配方站与观测面要的全部内容：
+
+```json
+{
+  "version": 1,
+  "recipes": [
+    {
+      "slug": "demo-alpha",
+      "name": "示例配方",
+      "belongsTo": "demo-group 示例分组",
+      "status": "wip",
+      "summary": "一句话说明这条配方交付什么。",
+      "goal": "目标：交付什么、换个人能不能重跑出来。",
+      "steps": ["步骤一：做什么，不合规的数据怎么处理"],
+      "slots": { "source": "输入数据源", "compute": "计算环境", "output": "输出载体" },
+      "deployment": { "source": "本单接入的来源", "compute": "本单接入的算力", "output": "本单接入的交付形态" },
+      "acceptance": [
+        { "id": "stable-id", "standard": "判定句", "check": "怎么判（可重跑）", "evidence": "判完留什么证" }
+      ],
+      "input": [{ "name": "字段名", "type": "string", "doc": "含义", "constraint": "必填/值域" }],
+      "output": [{ "name": "字段名", "type": "string", "doc": "含义", "guarantee": "承诺" }]
+    }
+  ]
+}
+```
+
+| 字段 | 说明 |
+|:-----|:-----|
+| `version` | 载荷契约版本，当前 `1`；客户端不认识的版本给提示，不猜字段 |
+| `recipes[].slug` | 配方唯一键，详情路由用它 |
+| `recipes[].belongsTo` | 所属分组，形如 `market-management 营销管理` |
+| `recipes[].status` | `wip`（研发中）/ `live`（已确认可上架） |
+| `recipes[].goal` | 目标：这条配方交付什么 |
+| `recipes[].steps` | 实做方案，按执行顺序 |
+| `recipes[].slots` | 三个槽位名，方案固定这三个位置 |
+| `recipes[].deployment` | 本单接入：换一个客户只改这段，验收标准不动 |
+| `recipes[].acceptance[]` | 验收标准：`id` 稳定，`standard` 判定句，`check` 怎么判，`evidence` 留什么证 |
+| `recipes[].input[] / output[]` | 交付契约：输入约束与输出承诺 |
+
+读不到内容时回 `503`，不返回空列表——内容缺失是故障，不是「零条配方」。
+
+## 认领记录
+
+```json
+{
+  "id": "c-...",
+  "recipe": "demo-alpha",
+  "org": "示例企业",
+  "source": "示例站点的列表页",
+  "compute": "容器",
+  "output": "结构化 JSON",
+  "owner": "sub-1",
+  "username": "认领人",
+  "created_at": "2026-12-10T14:25:34Z"
+}
+```
+
+- `recipe` 必须是内容里已上架的 slug，否则 `400`「配方未上架」
+- `org` 与三个槽位取值都必填
+- `owner` / `username` 由服务端按 token 回查身份云，客户端不传用户标识
+- 同一份配方被多家认领时，三条记录各存各的三槽位
+
+## 错误码
+
+| HTTP | 场景 |
+|:-----|:-----|
+| 400 | 请求体不是合法 JSON；缺必填字段；配方未上架 |
+| 401 | 没带 token，或 token 已失效 |
+| 404 | 记录不存在，或不属于当前用户 |
+| 500 | 持久层读写失败 |
+| 503 | 内容读不到（持久层没有这份内容，或对象存储不可达） |

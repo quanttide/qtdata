@@ -5,9 +5,12 @@
 ## 基础
 
 - [x] 持久化：filestore 本地 JSON，重启不丢（2026-09-24 Go 重写，替代内存 dict）
-- [ ] S3 存储驱动（`store.Config` 已预留 `driver` 字段，`store.New` 的 s3 分支现在直接报未实现）
+- [x] 内容进持久层：`GET /content` 按请求读 `content/recipes`，导入不发版（2026-12-10）
+- [x] `oss` 存储驱动：内容与领域记录同走持久层，实例重启不丢（2026-12-10）
 - [ ] API 文档：OpenAPI 描述文件（当前接口参考手写，改路由靠人同步）
 
 ## 待收紧
+
+- [ ] 契约副本降级：数据云的 `recipe/<slug>/contract.json` 与内容里的 `acceptance` 各存一份会漂移，定下来只留一份
 
 - [ ] `PUT` 整体替换的字段保全：现在请求体不带 `createdAt` 就被清空；要么服务端保留受管字段，要么改局部更新语义

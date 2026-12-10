@@ -111,3 +111,7 @@ cd src/provider && go run ./cmd/server
 - **四平台目录**（android/ios/macos/windows）建仓起未构建验证，支持矩阵只承诺 Web + Linux
 - **平台契约只写了 `{产品}.cloud.quanttide.com`**，未写 studio 子域惯例（家族已在用 `studio.class`、`studio.health`），待补
 - **旧版「模型从哪来」待决仍有效**：各域 `models/` 自留一份（6 个文件），接真数据时必须收敛到 provider 的 JSON 契约，不留第二份
+
+## 待办
+
+- [ ] 认领填报入口：现在只开 `POST /recipe-claims`，studio 只读认领单；填报界面归属待定（lite 侧已撤掉表单）
