@@ -1,4 +1,4 @@
 package version
 
-// Version 是当前构建的版本号，在发版时由 release 工具更新。
-var Version = "0.1.0"
+// Version 是当前构建的版本号，与最新 tag provider/v0.1.3 一致。
+var Version = "0.1.3"
