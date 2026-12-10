@@ -1,5 +1,31 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.1.1] - 2026-12-10
+
+### 重写
+
+- **推翻重写**：观测对象从项目看板换成配方链路（配方下发 → 认领成单 → 执行留证 → 验收判定）。删 5 Tab（总览/数据/项目/商务/资产）、四列看板与 `assets/data/seed_projects.json`——seed 退出运行时
+- 新导航四项中的三项落地：**配方目录**（`GET /content`，与 lite 同一份，provider 改 JSON 发版即可见）、**配方详情**（目标 / 本单接入 / 步骤 / 验收标准四段，字段缺省整段不渲染）、**认领单**（默认全量，可切「我的」）、**我的**（登录与账号信息）
+- 认领单数据源是 provider 新增的 `GET /recipe-claims/all`（未登录 401，登录即可读全量；暂不区分角色，身份云无角色字段）——旧的 `GET /recipe-claims` 仍只回自己的
+- 登录走身份云 `/oauth/token` + `/userinfo`，失败口径与 lite 对齐：401「账号或密码错误」、502/503/504 唤醒提示、其余「登录失败，请稍后重试」，服务端英文原文不上界面
+- token 存本地（Web 落 localStorage、桌面落应用配置），启动时恢复，页面不自持凭据
+
+### 依赖
+
+- 新增 `http`（网络）与 `shared_preferences`（登录态持久）；`assets/data/` 移除
+- 服务地址构建期 `--dart-define` 注入（deploy-studio 传 `QTDATA_API_BASE_URL` / `QTCLOUD_AUTH_BASE_URL`，空值回退本机）
+
+### 字体
+
+- 按新文案重子集化四档字重（400/500/600/700）：源 google/fonts `NotoSansSC[wght].ttf` 实例化 → 按门禁字符表（316 字）子集 → 同步 name 表与 `usWeightClass`；每档约 118KB。新文案含登录/密码/槽位/昵称等旧界面没有的字，不重子集会显示为空
+
+### 保留
+
+- 工程家法未动：四条门禁（format / analyze / test / 字体字符）、`studio/*` tag 才部署、`go_router` 深链与 `Uri.base` 接管、分域结构与单文件 ≤250、自托管 canvaskit 与字体、`manifests/terraform`、三套测试边界
+- 验收观测（F3）**未做**：判定归量潮数据云，读取方式未定——按 ROADMAP「拿不到就先不做，不造假数据」
+
 ## [0.1.0] - 2026-09-24
 
 ### 正式版口径

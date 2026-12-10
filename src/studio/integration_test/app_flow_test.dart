@@ -1,34 +1,33 @@
+// 端到端冒烟：启动 → 配方目录 → 切到认领单 → 回配方。
+//
+// 用 `-d linux` 真跑（`flutter test integration_test -d linux`）；测试环境
+// 内容服务连不上，断言落在导航与路由上，不断言业务数据。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:qtdata_studio/app/screens/project_detail_screen.dart';
 import 'package:qtdata_studio/main.dart' as app;
 
-/// 最短业务流：启动 → 看板看到项目 → 进详情 → 切 Tab。
-///
-/// 边界见 integration_test/README.md：Flutter 进程内端到端，
-/// 不与 `test/`（部件级）和仓库根 `tests/`（跨进程 xdotool）重叠。
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('启动 → 看板 → 详情 → 切资产 Tab', (tester) async {
-    app.main();
-    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+  testWidgets('启动后能从配方目录切到认领单再回来', (tester) async {
+    await app.main();
+    await tester.pumpAndSettle();
 
-    // 真实加载 seed JSON 后列表可见
-    expect(find.text('我的项目'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 30));
-    expect(find.text('全球法规情报中心'), findsWidgets);
+    expect(find.text('配方'), findsOneWidget);
+    expect(find.text('认领单'), findsOneWidget);
+    expect(find.text('我的'), findsOneWidget);
 
-    // 进详情（go_router 站内跳转）
-    await tester.tap(find.text('全球法规情报中心').first);
-    await tester.pumpAndSettle(const Duration(seconds: 5));
-    expect(find.byType(ProjectDetailScreen), findsOneWidget);
-    expect(find.text('总览'), findsOneWidget);
+    await tester.tap(find.text('认领单'));
+    await tester.pumpAndSettle();
+    expect(find.text('配方被谁认领、槽位填了什么'), findsOneWidget);
 
-    // 切到资产 Tab，资产页内容可见
-    await tester.tap(find.text('资产'));
-    await tester.pumpAndSettle(const Duration(seconds: 5));
-    expect(find.text('点击资产条目查看资料'), findsOneWidget);
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
+    expect(find.text('用量潮账号登录，登录后可看全量认领与自己的那部分。'), findsOneWidget);
+
+    await tester.tap(find.text('配方'));
+    await tester.pumpAndSettle();
+    expect(find.text('配方'), findsOneWidget);
   });
 }

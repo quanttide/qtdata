@@ -77,7 +77,12 @@ jobs:
 
       - run: cd src/studio && flutter pub get
       # --no-web-resources-cdn：CanvasKit 用仓内本地 canvaskit/，不从 www.gstatic.com 拉（国外 CDN 打不开的机器开屏白屏）
-      - run: cd src/studio && flutter build web --no-web-resources-cdn
+      # dart-define：服务地址构建期注入（AppConfig 读，空值回退本机），线上不打 localhost
+      - name: Build
+        run: >
+          cd src/studio && flutter build web --no-web-resources-cdn
+          --dart-define=API_BASE_URL=${{ vars.QTDATA_API_BASE_URL }}
+          --dart-define=AUTH_BASE_URL=${{ vars.QTCLOUD_AUTH_BASE_URL }}
 
       - uses: manyuanrong/setup-ossutil@v3.0
         with:

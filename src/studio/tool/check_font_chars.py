@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""字体字符门禁：源码与 seed 中的**将被渲染的字符**必须都在自带字体子集内。
+"""字体字符门禁：源码里**将被渲染的字符**必须都在自带字体子集内。
 
 背景：studio 自带 Noto Sans SC 子集（fonts/*.ttf，含界面 emoji 字形），文字渲染
 不依赖 fonts.gstatic.com。新增文案若含子集外字符，国外 CDN 不通的机器上该字符
 显示为空——本脚本在本地与 CI（quality-gates）拦住这种情况。
 
-判据口径：只看 Dart 字符串字面量与 seed JSON 的字符串内容（注释不渲染、不计入）。
+判据口径：只看 Dart 字符串字面量（注释不渲染、不计入）；seed JSON 若存在一并扫，
+不存在则跳过——seed 已退出运行时。
 
 用法：python3 tool/check_font_chars.py   # src/studio 下执行，字符缺失时 exit 1
 """
@@ -102,6 +103,9 @@ def seed_chars() -> set:
             for v in node:
                 walk(v)
 
+    if not os.path.exists(SEED_JSON):
+        # seed 已退出运行时（配方链路重写后）：字符只来自 Dart 字符串
+        return chars
     walk(json.load(open(SEED_JSON, encoding="utf-8")))
     return chars
 

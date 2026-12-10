@@ -1,8 +1,12 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import './app/router.dart';
+import './auth/services/session.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // 先恢复登录态再上界面：启动即知道是否已登录，页面不用先闪一下登录表单
+  await Session.instance.restore();
   runApp(const _App());
 }
 
