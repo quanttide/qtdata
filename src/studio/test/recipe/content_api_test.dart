@@ -11,10 +11,10 @@ void main() {
     'version': 1,
     'recipes': [
       {
-        'slug': 'market-management',
-        'name': '获取麦肯锡官网的营销案例',
-        'belongsTo': '营销管理',
-        'summary': '从官网抓取公开案例并结构化',
+        'slug': 'demo-alpha',
+        'name': '示例配方甲',
+        'belongsTo': '示例分组',
+        'summary': '示例摘要：只存在于测试里',
         'status': 'live',
         'steps': ['打开国际站', '筛出案例列表'],
         'goal': '拿到可复用的案例清单',
@@ -45,9 +45,9 @@ void main() {
 
     final recipes = await api.load();
     expect(recipes, hasLength(1));
-    final recipe = api.bySlug('market-management');
+    final recipe = api.bySlug('demo-alpha');
     expect(recipe, isNotNull);
-    expect(recipe!.name, '获取麦肯锡官网的营销案例');
+    expect(recipe!.name, '示例配方甲');
     expect(recipe.isLive, isTrue);
     expect(recipe.slots?.source, '国际站');
     expect(recipe.acceptance.single.check, '按标准逐条复跑');

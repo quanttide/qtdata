@@ -72,7 +72,7 @@ void main() {
   });
 
   testWidgets('深链 /recipes/:slug 落在配方详情且导航归配方', (tester) async {
-    await pumpAt(tester, '/recipes/market-management');
+    await pumpAt(tester, '/recipes/demo-alpha');
 
     // 详情页按 slug 找配方；测试环境内容服务连不上，页面给失败态而不是白屏
     expect(find.byType(RecipeListScreen), findsNothing);

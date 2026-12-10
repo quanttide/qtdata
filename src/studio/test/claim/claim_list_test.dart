@@ -25,7 +25,7 @@ void main() {
     'claims': [
       {
         'id': 'c-1',
-        'recipe': 'market-management',
+        'recipe': 'demo-alpha',
         'org': '试点企业',
         'source': '国际站',
         'compute': '容器',
@@ -36,7 +36,7 @@ void main() {
       },
       {
         'id': 'c-2',
-        'recipe': 'market-management',
+        'recipe': 'demo-alpha',
         'org': '别家企业',
         'source': '国内站',
         'compute': '容器',

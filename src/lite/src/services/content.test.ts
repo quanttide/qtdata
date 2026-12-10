@@ -35,8 +35,8 @@ describe('内容服务', () => {
 
     expect(content.version).toBe(SUPPORTED_CONTENT_VERSION)
     expect(hasContent()).toBe(true)
-    expect(allRecipes().map((r) => r.slug)).toEqual(['market-management'])
-    expect(getRecipe('market-management')?.steps).toHaveLength(6)
+    expect(allRecipes().map((r) => r.slug)).toEqual(['demo-alpha', 'demo-beta'])
+    expect(getRecipe('demo-alpha')?.steps).toHaveLength(3)
     expect(getRecipe('nope')).toBeUndefined()
   })
 
@@ -86,6 +86,6 @@ describe('内容服务', () => {
     await reloadContent()
 
     expect(mock).toHaveBeenCalledTimes(2)
-    expect(allRecipes()).toHaveLength(1)
+    expect(allRecipes()).toHaveLength(recipesFixture.recipes.length)
   })
 })

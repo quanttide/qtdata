@@ -50,29 +50,29 @@ afterEach(() => {
 })
 
 describe('数据 recipes lite', () => {
-  it('首页是 recipes 列表，营销管理是其中一个打包单元', () => {
+  it('首页是 recipes 列表，按 belongsTo 分成打包单元', () => {
     renderAt('/')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: /获取麦肯锡官网的营销案例/ })
-    expect(link).toHaveAttribute('href', '/recipes/market-management')
+    const link = screen.getByRole('link', { name: /示例配方甲/ })
+    expect(link).toHaveAttribute('href', '/recipes/demo-alpha')
   })
 
-  it('recipes/market-management 详情给出目标、本单接入、六步方案与验收标准', () => {
-    renderAt('/recipes/market-management')
+  it('recipes/demo-alpha 详情给出目标、本单接入、步骤与验收标准', () => {
+    renderAt('/recipes/demo-alpha')
 
-    expect(screen.getByText('recipes/market-management')).toBeInTheDocument()
-    expect(screen.getByText('market-management 营销管理')).toBeInTheDocument()
+    expect(screen.getByText('recipes/demo-alpha')).toBeInTheDocument()
+    expect(screen.getByText('demo-group 示例分组')).toBeInTheDocument()
 
     // 步骤只数「步骤」那一节：验收标准也是列表，别混在一起数
     expect(screen.getByRole('heading', { level: 2, name: '目标' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: '本单接入' })).toBeInTheDocument()
     const steps = screen.getByRole('heading', { level: 2, name: '步骤' }).parentElement!
-    expect(steps.querySelectorAll('li')).toHaveLength(6)
-    expect(steps.querySelector('li')).toHaveTextContent(/可达性探测/)
+    expect(steps.querySelectorAll('li')).toHaveLength(3)
+    expect(steps.querySelector('li')).toHaveTextContent(/步骤一/)
 
     const acceptance = screen.getByRole('heading', { level: 2, name: '验收标准' }).parentElement!
-    expect(acceptance.querySelectorAll('li').length).toBeGreaterThanOrEqual(5)
+    expect(acceptance.querySelectorAll('li').length).toBeGreaterThanOrEqual(2)
     expect(acceptance).toHaveTextContent(/怎么判/)
     // 验收标准只讲怎么判与留什么证：结论在数据云那边，页面不给勾选
     expect(acceptance.querySelectorAll('input')).toHaveLength(0)

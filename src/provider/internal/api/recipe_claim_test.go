@@ -45,7 +45,7 @@ func newRecipeServerWithStore(t *testing.T) (http.Handler, store.Store) {
 	}
 	t.Cleanup(func() { _ = st.Close() })
 
-	catalog := func(slug string) bool { return slug == "market-management" }
+	catalog := func(slug string) bool { return slug == "demo-alpha" }
 
 	mux := http.NewServeMux()
 	RegisterRecipeClaimRoutes(mux, NewRecipeClaimHandler(st, identity.New(auth.URL), catalog))
@@ -64,7 +64,7 @@ func call(t *testing.T, h http.Handler, method, path, body, authorization string
 	return rec
 }
 
-const claimBody = `{"recipe":"market-management","org":"试点企业","source":"/insights 列表页","compute":"容器","output":"JSON 元数据"}`
+const claimBody = `{"recipe":"demo-alpha","org":"示例企业","source":"示例列表页","compute":"容器","output":"示例 JSON"}`
 
 func TestClaimRequiresIdentity(t *testing.T) {
 	h := newRecipeServer(t)
@@ -109,7 +109,7 @@ func TestClaimRejectsUnknownRecipeAndMissingSlots(t *testing.T) {
 	}
 
 	rec = call(t, h, http.MethodPost, "/recipe-claims",
-		`{"recipe":"market-management","org":"某企业","source":"a"}`, "Bearer good-token")
+		`{"recipe":"demo-alpha","org":"某企业","source":"a"}`, "Bearer good-token")
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("缺槽位应 400，实得 %d", rec.Code)
 	}
@@ -120,7 +120,7 @@ func TestMineListScopedToIdentity(t *testing.T) {
 	call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
 
 	rec := call(t, h, http.MethodGet, "/recipe-claims", "", "Bearer good-token")
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "market-management") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "demo-alpha") {
 		t.Fatalf("我的认领里应有该配方：%d %s", rec.Code, rec.Body.String())
 	}
 
@@ -170,7 +170,7 @@ func TestAllListRequiresIdentity(t *testing.T) {
 	call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
 
 	rec := call(t, h, http.MethodGet, "/recipe-claims/all", "", "Bearer good-token")
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "market-management") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "demo-alpha") {
 		t.Fatalf("登录后应读到全量认领：%d %s", rec.Code, rec.Body.String())
 	}
 
@@ -187,7 +187,7 @@ func TestAllListSpansOwners(t *testing.T) {
 	// 观测面要看到别家的那条：直接写库（身份云那边的登录人是 sub-1）
 	other := model.RecipeClaim{
 		ID:        "c-other",
-		Recipe:    "market-management",
+		Recipe:    "demo-alpha",
 		Org:       "别家企业",
 		Source:    "来源页",
 		Compute:   "容器",
@@ -206,7 +206,7 @@ func TestAllListSpansOwners(t *testing.T) {
 
 	rec := call(t, h, http.MethodGet, "/recipe-claims/all", "", "Bearer good-token")
 	body := rec.Body.String()
-	if rec.Code != http.StatusOK || !strings.Contains(body, "别家企业") || !strings.Contains(body, "试点企业") {
+	if rec.Code != http.StatusOK || !strings.Contains(body, "别家企业") || !strings.Contains(body, "示例企业") {
 		t.Fatalf("全量应跨 owner：%d %s", rec.Code, body)
 	}
 
