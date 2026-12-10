@@ -12,9 +12,9 @@ void main() {
     'recipes': [
       {
         'slug': 'demo-alpha',
-        'name': '示例配方甲',
-        'belongsTo': '示例分组',
-        'summary': '示例摘要：只存在于测试里',
+        'name': '示例数据 A',
+        'belongsTo': '示例数据',
+        'summary': '示例数据来源',
         'status': 'live',
         'steps': ['打开国际站', '筛出案例列表'],
         'goal': '拿到可复用的案例清单',
@@ -47,7 +47,7 @@ void main() {
     expect(recipes, hasLength(1));
     final recipe = api.bySlug('demo-alpha');
     expect(recipe, isNotNull);
-    expect(recipe!.name, '示例配方甲');
+    expect(recipe!.name, '示例数据 A');
     expect(recipe.isLive, isTrue);
     expect(recipe.slots?.source, '国际站');
     expect(recipe.acceptance.single.check, '按标准逐条复跑');
