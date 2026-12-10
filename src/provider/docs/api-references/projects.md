@@ -1,6 +1,6 @@
 # 项目
 
-路由前缀 `/api/v1/qtdata/projects`，落盘 `data/qtdata/projects.json`（集合名 `qtdata/projects`）。
+路由前缀 `/projects`，落盘 `data/qtdata/projects.json`（集合名 `qtdata/projects`）。
 
 ## 字段
 
@@ -18,7 +18,7 @@
 ## 调用
 
 ```bash
-curl -s -X POST http://127.0.0.1:8000/api/v1/qtdata/projects -d '{"name":"qtdata","title":"数据云"}'
+curl -s -X POST http://127.0.0.1:8000/projects -d '{"name":"qtdata","title":"数据云"}'
 ```
 
 ```json
@@ -28,11 +28,11 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/qtdata/projects -d '{"name":"qtdata
 请求体不是合法 JSON：
 
 ```bash
-curl -s -X POST http://127.0.0.1:8000/api/v1/qtdata/projects -d 'not-json'
+curl -s -X POST http://127.0.0.1:8000/projects -d 'not-json'
 ```
 
 ```json
 {"error":{"code":"INVALID_INPUT","message":"invalid request body"}}
 ```
 
-`GET /api/v1/qtdata/projects` 返回数组，按 `id` 排序；`PUT` 整体替换；`DELETE` 成功返回 `204`。整体替换的注意事项见[接口参考](index.md)·更新是整体替换。
+`GET /projects` 返回数组，按 `id` 排序；`PUT` 整体替换；`DELETE` 成功返回 `204`。整体替换的注意事项见[接口参考](index.md)·更新是整体替换。

@@ -28,7 +28,7 @@ Rust 命令行工具，四命令 blueprint / scope / quotation / delivery，均�
 
 ### Provider
 
-Go 服务端（stdlib net/http，模块 `qtdata-provider`）：`cmd/server` 装配 config / store / slog 日志 / 优雅关闭；领域路由挂 `/api/v1/qtdata/{datasets,projects,tasks}`，filestore 本地 JSON 持久化（重启不丢）；数据集域自 `examples/dataset-api` 整合（原自 qtadmin provider 拆出）。带 Go 单元测试与 `docs/usage.md`。
+Go 服务端（stdlib net/http，模块 `qtdata-provider`）：`cmd/server` 装配 config / store / slog 日志 / 优雅关闭；领域路由挂 `/{datasets,projects,tasks}`，filestore 本地 JSON 持久化（重启不丢）；数据集域自 `examples/dataset-api` 整合（原自 qtadmin provider 拆出）。带 Go 单元测试与 `docs/usage.md`。
 
 ### Studio
 

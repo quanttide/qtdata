@@ -1,6 +1,6 @@
 # 配方认领
 
-路由前缀 `/api/v1/qtdata/recipe-claims`，落盘 `data/qtdata/recipe-claims.json`（集合名 `qtdata/recipe-claims`）。
+路由前缀 `/recipe-claims`，落盘 `data/qtdata/recipe-claims.json`（集合名 `qtdata/recipe-claims`）。
 
 **只记认领**。配方与验收标准在契约里（`GET /content`），验证结论与证据在量潮数据云那边——这里不存第二份，也就不需要为「谁能写结论」另造一套凭据。
 
@@ -32,9 +32,9 @@
 
 | 方法 | 路径 | 凭据 | 说明 |
 |:-----|:-----|:-----|:-----|
-| POST | `/api/v1/qtdata/recipe-claims` | 身份云 Bearer | 认领一份配方 |
-| GET | `/api/v1/qtdata/recipe-claims` | 身份云 Bearer | 我认领的 |
-| GET | `/api/v1/qtdata/recipe-claims/{id}` | 身份云 Bearer | 单条，限本人，越权回 `403` |
+| POST | `/recipe-claims` | 身份云 Bearer | 认领一份配方 |
+| GET | `/recipe-claims` | 身份云 Bearer | 我认领的 |
+| GET | `/recipe-claims/{id}` | 身份云 Bearer | 单条，限本人，越权回 `403` |
 
 身份云上游由 `QTDATA_API_BASE_URL`（默认 `https://api.quanttide.com`）派生为 `<base>/qtcloud-auth`。凭据缺失、过期、撤销回 `401`；上游不可用回 `502 IDENTITY_UNAVAILABLE`——按上游故障报，不自行放行。
 

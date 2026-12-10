@@ -25,7 +25,7 @@
 ## 决定功能边界的三条数据事实
 
 1. `GET /content` —— 配方内容公开下发，lite 与 studio 共用一份，改内容 = 改 `recipes.json` 再发一版 provider
-2. 认领读接口只有 `GET /api/v1/qtdata/recipe-claims`（**listMine**，按身份过滤，越权读返回 403「只能看自己认领的记录」）；全量台账 `GET .../all` 已在 `provider/v0.1.3` 删除
+2. 认领读接口只有 `GET /recipe-claims`（**listMine**，按身份过滤，越权读返回 403「只能看自己认领的记录」）；全量台账 `GET .../all` 已在 `provider/v0.1.3` 删除
 3. 验收判定不在本仓——验证结论归量潮数据云，provider 不存 `marks` / `history` / `verified` / `progress`
 
 **第 2、3 条是重写的前置依赖**：观测面要看全量、要看验收，这两样现在的数据源都给不了。

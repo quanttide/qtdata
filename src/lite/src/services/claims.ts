@@ -57,7 +57,7 @@ function messageOf(status: number): string {
 
 /** 我认领的配方 */
 export async function listMyClaims(token: string): Promise<Claim[]> {
-  const body = (await request('/api/v1/qtdata/recipe-claims', token)) as { claims?: Claim[] }
+  const body = (await request('/recipe-claims', token)) as { claims?: Claim[] }
   if (!Array.isArray(body.claims)) {
     throw new ClaimError('认领数据格式不对')
   }
@@ -69,7 +69,7 @@ export async function claimRecipe(
   token: string,
   input: { recipe: string; org: string; source: string; compute: string; output: string },
 ): Promise<Claim> {
-  const body = (await request('/api/v1/qtdata/recipe-claims', token, {
+  const body = (await request('/recipe-claims', token, {
     method: 'POST',
     body: JSON.stringify(input),
   })) as Claim

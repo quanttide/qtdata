@@ -8,15 +8,15 @@
 |:-----|:-----|:-----|
 | GET | `/health` | 健康检查，返回 `{"status":"ok"}` |
 | GET | `/content` | Lite 内容载荷：配方注册表 + `version`，仓内自持只读下发 |
-| GET | `/api/v1/qtdata/datasets` | 数据集列表，返回数组 |
-| POST | `/api/v1/qtdata/datasets` | 创建数据集 |
-| GET | `/api/v1/qtdata/datasets/{id}` | 数据集详情 |
-| PUT | `/api/v1/qtdata/datasets/{id}` | 整体替换数据集 |
-| DELETE | `/api/v1/qtdata/datasets/{id}` | 删除数据集 |
-| — | `/api/v1/qtdata/projects`、`/api/v1/qtdata/tasks` | 同上五个动作 |
-| GET | `/api/v1/qtdata/recipe-claims` | 我认领的（身份云凭据） |
-| POST | `/api/v1/qtdata/recipe-claims` | 认领一份配方，带本单三个槽位 |
-| GET | `/api/v1/qtdata/recipe-claims/{id}` | 单条认领（限本人） |
+| GET | `/datasets` | 数据集列表，返回数组 |
+| POST | `/datasets` | 创建数据集 |
+| GET | `/datasets/{id}` | 数据集详情 |
+| PUT | `/datasets/{id}` | 整体替换数据集 |
+| DELETE | `/datasets/{id}` | 删除数据集 |
+| — | `/projects`、`/tasks` | 同上五个动作 |
+| GET | `/recipe-claims` | 我认领的（身份云凭据） |
+| POST | `/recipe-claims` | 认领一份配方，带本单三个槽位 |
+| GET | `/recipe-claims/{id}` | 单条认领（限本人） |
 
 ## 状态码
 
@@ -38,7 +38,7 @@
 
 ## 时间字段
 
-`project` 与 `task` 有 `createdAt` / `updatedAt`，格式 RFC3339 UTC（`2026-10-21T04:06:48Z`），由服务端在创建时写入、更新时刷新 `updatedAt`。`dataset` 只有 `created_at`（snake_case，创建时写入），没有 `updatedAt`——字段名沿用整合前 `/api/v1/qtdata/datasets` 的既有契约。
+`project` 与 `task` 有 `createdAt` / `updatedAt`，格式 RFC3339 UTC（`2026-10-21T04:06:48Z`），由服务端在创建时写入、更新时刷新 `updatedAt`。`dataset` 只有 `created_at`（snake_case，创建时写入），没有 `updatedAt`——字段名沿用整合前 `/datasets` 的既有契约。
 
 ## 校验
 

@@ -8,9 +8,9 @@
 |:-----|:-----|
 | 健康检查 | `GET /health` |
 | 内容下发 | `GET /content`（配方注册表 + `version`，仓内自持只读） |
-| 数据集 | `/api/v1/qtdata/datasets`（CRUD，自 `examples/dataset-api` 整合） |
-| 项目 | `/api/v1/qtdata/projects`（CRUD，接续 Python 版 Project 能力） |
-| 任务 | `/api/v1/qtdata/tasks`（CRUD，接续 Python 版 Task 能力） |
+| 数据集 | `/datasets`（CRUD，自 `examples/dataset-api` 整合） |
+| 项目 | `/projects`（CRUD，接续 Python 版 Project 能力） |
+| 任务 | `/tasks`（CRUD，接续 Python 版 Task 能力） |
 
 ## 结构
 

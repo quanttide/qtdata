@@ -14,7 +14,7 @@ func TestTaskCRUD(t *testing.T) {
 
 	mux := http.NewServeMux()
 	RegisterTaskRoutes(mux, s)
-	base := "/api/v1/qtdata/tasks"
+	base := "/tasks"
 
 	t.Run("Create and Get roundtrip", func(t *testing.T) {
 		body := `{"title":"数据清理ETL开发","description":"去重、缺失值处理","type":"execution","status":"doing"}`

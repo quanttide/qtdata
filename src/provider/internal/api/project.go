@@ -7,7 +7,7 @@ import (
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
 
-// RegisterProjectRoutes 挂载项目 CRUD：/api/v1/qtdata/projects。
+// RegisterProjectRoutes 挂载项目 CRUD：/projects。
 // 接续 Python 版 Project 能力（createdAt / updatedAt 由服务端维护）。
 func RegisterProjectRoutes(mux *http.ServeMux, st store.Store) {
 	h := &resource[*model.Project]{
@@ -29,9 +29,9 @@ func RegisterProjectRoutes(mux *http.ServeMux, st store.Store) {
 			p.UpdatedAt = nowRFC3339()
 		},
 	}
-	mux.HandleFunc("GET /api/v1/qtdata/projects", h.list)
-	mux.HandleFunc("POST /api/v1/qtdata/projects", h.create)
-	mux.HandleFunc("GET /api/v1/qtdata/projects/{id}", h.get)
-	mux.HandleFunc("PUT /api/v1/qtdata/projects/{id}", h.update)
-	mux.HandleFunc("DELETE /api/v1/qtdata/projects/{id}", h.delete)
+	mux.HandleFunc("GET /projects", h.list)
+	mux.HandleFunc("POST /projects", h.create)
+	mux.HandleFunc("GET /projects/{id}", h.get)
+	mux.HandleFunc("PUT /projects/{id}", h.update)
+	mux.HandleFunc("DELETE /projects/{id}", h.delete)
 }

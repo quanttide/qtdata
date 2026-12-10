@@ -41,7 +41,7 @@ curl -s http://127.0.0.1:8000/health
 建一个数据集（`name` 必填，缺了返回 400）：
 
 ```bash
-curl -s -X POST http://127.0.0.1:8000/api/v1/qtdata/datasets \
+curl -s -X POST http://127.0.0.1:8000/datasets \
   -d '{"name":"课程档案","description":"实训基地课程档案数据集","version":"v0.1.0","status":"draft"}'
 ```
 
@@ -52,7 +52,7 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/qtdata/datasets \
 再列出来（返回数组）：
 
 ```bash
-curl -s http://127.0.0.1:8000/api/v1/qtdata/datasets
+curl -s http://127.0.0.1:8000/datasets
 ```
 
 ```json

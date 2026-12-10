@@ -14,7 +14,7 @@ func TestProjectCRUD(t *testing.T) {
 
 	mux := http.NewServeMux()
 	RegisterProjectRoutes(mux, s)
-	base := "/api/v1/qtdata/projects"
+	base := "/projects"
 
 	t.Run("Create assigns id and timestamps", func(t *testing.T) {
 		req := httptest.NewRequest("POST", base, strings.NewReader(`{"name":"project-1","title":"数据项目 1"}`))
@@ -126,7 +126,7 @@ func TestProjectValidation(t *testing.T) {
 	mux := http.NewServeMux()
 	RegisterProjectRoutes(mux, s)
 
-	req := httptest.NewRequest("POST", "/api/v1/qtdata/projects", strings.NewReader(`{"title":"no name"}`))
+	req := httptest.NewRequest("POST", "/projects", strings.NewReader(`{"title":"no name"}`))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)

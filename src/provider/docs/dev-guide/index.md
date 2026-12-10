@@ -33,7 +33,7 @@ src/provider/
 
 ## 一次请求怎么走
 
-`POST /api/v1/qtdata/tasks` 为例：
+`POST /tasks` 为例：
 
 1. `main.go` 里 `api.RegisterTaskRoutes(mux, st)` 把五个路由挂到 mux；
 2. 命中 `resource[*model.Task].create`；

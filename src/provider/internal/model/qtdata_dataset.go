@@ -1,6 +1,6 @@
 package model
 
-// QtDataDataset 是数据集资源，JSON 字段沿用 /api/v1/qtdata/datasets 既有契约（snake_case）。
+// QtDataDataset 是数据集资源，JSON 字段沿用 /datasets 既有契约（snake_case）。
 type QtDataDataset struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`

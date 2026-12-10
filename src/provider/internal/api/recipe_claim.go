@@ -7,9 +7,9 @@ package api
 // 也就不需要为写结论另造一套机器令牌。
 //
 // 接口：
-//   - POST /api/v1/qtdata/recipe-claims        认领（身份云 Bearer）
-//   - GET  /api/v1/qtdata/recipe-claims        我认领的（身份云 Bearer）
-//   - GET  /api/v1/qtdata/recipe-claims/{id}   单条（限本人）
+//   - POST /recipe-claims        认领（身份云 Bearer）
+//   - GET  /recipe-claims        我认领的（身份云 Bearer）
+//   - GET  /recipe-claims/{id}   单条（限本人）
 
 import (
 	"encoding/json"
@@ -61,9 +61,9 @@ func NewRecipeClaimHandler(st store.Store, auth *identity.Client, catalog Recipe
 
 // RegisterRecipeClaimRoutes 挂载三个端点。
 func RegisterRecipeClaimRoutes(mux *http.ServeMux, h *RecipeClaimHandler) {
-	mux.HandleFunc("POST /api/v1/qtdata/recipe-claims", h.create)
-	mux.HandleFunc("GET /api/v1/qtdata/recipe-claims", h.listMine)
-	mux.HandleFunc("GET /api/v1/qtdata/recipe-claims/{id}", h.get)
+	mux.HandleFunc("POST /recipe-claims", h.create)
+	mux.HandleFunc("GET /recipe-claims", h.listMine)
+	mux.HandleFunc("GET /recipe-claims/{id}", h.get)
 }
 
 type claimListResponse struct {

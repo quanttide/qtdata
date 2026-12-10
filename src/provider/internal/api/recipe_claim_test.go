@@ -62,12 +62,12 @@ const claimBody = `{"recipe":"market-management","org":"试点企业","source":"
 func TestClaimRequiresIdentity(t *testing.T) {
 	h := newRecipeServer(t)
 
-	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "")
+	rec := call(t, h, http.MethodPost, "/recipe-claims", claimBody, "")
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("无凭据应 401，实得 %d: %s", rec.Code, rec.Body.String())
 	}
 
-	rec = call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer bad-token")
+	rec = call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer bad-token")
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("假 token 应 401，实得 %d", rec.Code)
 	}
@@ -76,7 +76,7 @@ func TestClaimRequiresIdentity(t *testing.T) {
 func TestClaimFillsOwnerFromIdentity(t *testing.T) {
 	h := newRecipeServer(t)
 
-	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
+	rec := call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create: %d %s", rec.Code, rec.Body.String())
 	}
@@ -95,13 +95,13 @@ func TestClaimFillsOwnerFromIdentity(t *testing.T) {
 func TestClaimRejectsUnknownRecipeAndMissingSlots(t *testing.T) {
 	h := newRecipeServer(t)
 
-	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims",
+	rec := call(t, h, http.MethodPost, "/recipe-claims",
 		`{"recipe":"not-listed","org":"某企业","source":"a","compute":"b","output":"c"}`, "Bearer good-token")
 	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "未上架") {
 		t.Fatalf("未上架配方应 400 且说清原因：%d %s", rec.Code, rec.Body.String())
 	}
 
-	rec = call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims",
+	rec = call(t, h, http.MethodPost, "/recipe-claims",
 		`{"recipe":"market-management","org":"某企业","source":"a"}`, "Bearer good-token")
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("缺槽位应 400，实得 %d", rec.Code)
@@ -110,14 +110,14 @@ func TestClaimRejectsUnknownRecipeAndMissingSlots(t *testing.T) {
 
 func TestMineListScopedToIdentity(t *testing.T) {
 	h := newRecipeServer(t)
-	call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
+	call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
 
-	rec := call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims", "", "Bearer good-token")
+	rec := call(t, h, http.MethodGet, "/recipe-claims", "", "Bearer good-token")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "market-management") {
 		t.Fatalf("我的认领里应有该配方：%d %s", rec.Code, rec.Body.String())
 	}
 
-	rec = call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims", "", "")
+	rec = call(t, h, http.MethodGet, "/recipe-claims", "", "")
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("无凭据读我的认领应 401，实得 %d", rec.Code)
 	}
@@ -125,14 +125,14 @@ func TestMineListScopedToIdentity(t *testing.T) {
 
 func TestNoSubmissionWritePath(t *testing.T) {
 	h := newRecipeServer(t)
-	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
+	rec := call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
 	var claim model.RecipeClaim
 	_ = json.Unmarshal(rec.Body.Bytes(), &claim)
 
 	// 验证结论在数据云那边，qtdata 不留写入接口——也就不存在「谁可以写」的令牌
 	for _, path := range []string{
-		"/api/v1/qtdata/recipe-claims/" + claim.ID + "/acceptance",
-		"/api/v1/qtdata/recipe-claims/all",
+		"/recipe-claims/" + claim.ID + "/acceptance",
+		"/recipe-claims/all",
 	} {
 		rec := call(t, h, http.MethodPut, path, `{"criterion":"coverage","passed":true}`, "Bearer good-token")
 		if rec.Code != http.StatusMethodNotAllowed && rec.Code != http.StatusNotFound {
@@ -143,16 +143,16 @@ func TestNoSubmissionWritePath(t *testing.T) {
 
 func TestClaimScopedToOneOwner(t *testing.T) {
 	h := newRecipeServer(t)
-	rec := call(t, h, http.MethodPost, "/api/v1/qtdata/recipe-claims", claimBody, "Bearer good-token")
+	rec := call(t, h, http.MethodPost, "/recipe-claims", claimBody, "Bearer good-token")
 	var claim model.RecipeClaim
 	_ = json.Unmarshal(rec.Body.Bytes(), &claim)
 
-	rec = call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims/"+claim.ID, "", "Bearer good-token")
+	rec = call(t, h, http.MethodGet, "/recipe-claims/"+claim.ID, "", "Bearer good-token")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("本人应能读自己的那条：%d %s", rec.Code, rec.Body.String())
 	}
 
-	rec = call(t, h, http.MethodGet, "/api/v1/qtdata/recipe-claims/"+claim.ID, "", "")
+	rec = call(t, h, http.MethodGet, "/recipe-claims/"+claim.ID, "", "")
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("无凭据读单条应 401，实得 %d", rec.Code)
 	}

@@ -34,7 +34,7 @@ func TestDatasetCRUD(t *testing.T) {
 
 	mux := http.NewServeMux()
 	RegisterDatasetRoutes(mux, s)
-	base := "/api/v1/qtdata/datasets"
+	base := "/datasets"
 
 	t.Run("Create and Get", func(t *testing.T) {
 		body := `{"name":"Sales Data","description":"Q1 sales figures","version":"1.0","status":"ready"}`
@@ -80,7 +80,7 @@ func TestDatasetUpdateDelete(t *testing.T) {
 
 	mux := http.NewServeMux()
 	RegisterDatasetRoutes(mux, s)
-	base := "/api/v1/qtdata/datasets"
+	base := "/datasets"
 
 	t.Run("List empty", func(t *testing.T) {
 		req := httptest.NewRequest("GET", base, nil)
@@ -161,7 +161,7 @@ func TestDatasetValidation(t *testing.T) {
 	mux := http.NewServeMux()
 	RegisterDatasetRoutes(mux, s)
 
-	req := httptest.NewRequest("POST", "/api/v1/qtdata/datasets", strings.NewReader(`{"description":"no name"}`))
+	req := httptest.NewRequest("POST", "/datasets", strings.NewReader(`{"description":"no name"}`))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)

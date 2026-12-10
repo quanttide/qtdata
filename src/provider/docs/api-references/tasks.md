@@ -1,6 +1,6 @@
 # 任务
 
-路由前缀 `/api/v1/qtdata/tasks`，落盘 `data/qtdata/tasks.json`（集合名 `qtdata/tasks`）。
+路由前缀 `/tasks`，落盘 `data/qtdata/tasks.json`（集合名 `qtdata/tasks`）。
 
 ## 字段
 
@@ -19,7 +19,7 @@
 ## 调用
 
 ```bash
-curl -s -X POST http://127.0.0.1:8000/api/v1/qtdata/tasks \
+curl -s -X POST http://127.0.0.1:8000/tasks \
   -d '{"title":"清洗课程档案","type":"execution","status":"todo"}'
 ```
 
@@ -30,7 +30,7 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/qtdata/tasks \
 整体替换（不带 `createdAt` 就会被清空，这是当前实现的实际行为）：
 
 ```bash
-curl -s -X PUT http://127.0.0.1:8000/api/v1/qtdata/tasks/341c7a7226bc707ffd622ede4082326b \
+curl -s -X PUT http://127.0.0.1:8000/tasks/341c7a7226bc707ffd622ede4082326b \
   -d '{"title":"清洗课程档案","type":"execution","status":"done"}'
 ```
 
@@ -41,7 +41,7 @@ curl -s -X PUT http://127.0.0.1:8000/api/v1/qtdata/tasks/341c7a7226bc707ffd622ed
 删不存在的 id：
 
 ```bash
-curl -s -X DELETE http://127.0.0.1:8000/api/v1/qtdata/tasks/341c7a7226bc707ffd622ede4082326b
+curl -s -X DELETE http://127.0.0.1:8000/tasks/341c7a7226bc707ffd622ede4082326b
 ```
 
 ```json
