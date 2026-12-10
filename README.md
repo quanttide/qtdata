@@ -35,7 +35,7 @@ scripts/                 – 运行脚本（run-studio-linux.sh）
 | [STATUS.md](./STATUS.md) | 仓库快照：业务定位、组件进度、战略差距、ROADMAP 进度 |
 | `manifests/terraform/README.md` | provider 部署选型与 IaC 范围 |
 | [AGENTS.md](./AGENTS.md) | 工作纪律与沟通原则 |
-| `src/{cli,lite,provider,studio,site}/ROADMAP.md` | 各组件路线图 |
+| `src/lite/ROADMAP.md`、`src/studio/docs/dev-guide/roadmap.md` | 路线图（cli / provider / site 无 ROADMAP） |
 | `docs/dev-guide/index.md` | 业务线拆解（用户故事地图与五篇场景，需求来源） |
 | `tests/README.md` | 测试体系约定 |
 | `src/{cli,lite,provider,studio,site}/CHANGELOG.md` | 各组件版本记录 |
