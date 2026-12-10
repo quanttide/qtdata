@@ -27,6 +27,9 @@ function LoginForm() {
       setHint(null)
       if (err instanceof AuthError && err.waking) {
         setError(WAKING_HINT)
+      } else if (err instanceof AuthError && err.status !== 401) {
+        // 服务端英文原文（error_description 等）不上界面，只留在网络面板
+        setError('登录失败，请稍后重试')
       } else {
         setError(err instanceof AuthError ? err.message : '登录失败，请检查网络')
       }

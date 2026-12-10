@@ -85,6 +85,24 @@ describe('我的', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('服务端非 401 错误：界面给中文口径，不回显英文原文', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: false,
+      status: 500,
+      json: async () => ({ error: 'server_error', error_description: 'load failed' }),
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+    fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), {
+      target: { value: 'zhangguo' },
+    })
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret' } })
+    fireEvent.click(screen.getByRole('button', { name: '登录' }))
+    expect(await screen.findByText('登录失败，请稍后重试')).toBeInTheDocument()
+    expect(screen.queryByText(/load failed/i)).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('网关 504 时包内自动重试，耗尽后提示唤醒', async () => {
     vi.useFakeTimers()
     const fetchMock = vi.fn(async () => ({ ok: false, status: 504, json: async () => ({}) }))
