@@ -2,7 +2,7 @@
 
 > 更新日期：2026-12-10
 > 仓库：quanttide/qtdata
-> 最新 commit：0973ec5 (2026-12-10)
+> 最新 commit：998563b (2026-12-10)
 > 版本记录：`CHANGELOG.md`、`src/cli/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
 
 ## 业务定位（2026-09-04 确认）
@@ -19,7 +19,7 @@ qtdata 的业务模式是**组合积木**——可拼装、按需组合，而非
 | CLI | `src/cli` | 0.1.0（无 tag，CHANGELOG 记 `v0.0.1`） | 骨架，2026-06-23 后未再改动 |
 | Provider | `src/provider` | provider/v0.1.5（2026-12-10；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + 内容下发 + 认领；内容与领域记录同走持久层（file / oss），配方不再硬编码进二进制 |
 | Studio | `src/studio` | studio/v0.1.1（2026-12-10） | 观测面：配方链路，入口 `studio.data.quanttide.com` |
-| Lite | `src/lite` | lite/v0.1.5（2026-12-10） | 对外轻量消费面，入口 `lite.data.quanttide.com` |
+| Lite | `src/lite` | lite/v0.1.6（2026-12-10） | 对外轻量消费面，入口 `lite.data.quanttide.com` |
 | Site | `src/site` | 0.1.0（2026-09-08，无 tag） | 首页已建，未部署 |
 
 ### CLI
@@ -36,7 +36,7 @@ Flutter 客户端（观测面，**2026-12-10 按配方链路推翻重写**）：
 
 ### Lite
 
-React 19 + Vite 静态站（照 qtclass lite 惯例），对外轻量消费面：内容从 provider `/content` 装载（版本闸门 + 按 slug 取配方），登录态走 `quanttide-auth`；CI 在 `lite/*` tag 上构建部署到 OSS 桶 `qtdata-lite`，域名 `lite.data.quanttide.com`。最后发布 `lite/v0.1.5`（2026-12-10，认领路径随 provider 去前缀改新）。
+React 19 + Vite 静态站（照 qtclass lite 惯例），对外轻量消费面：内容从 provider `/content` 装载（版本闸门 + 按 slug 取配方），登录态走 `quanttide-auth`；CI 在 `lite/*` tag 上构建部署到 OSS 桶 `qtdata-lite`，域名 `lite.data.quanttide.com`。最后发布 `lite/v0.1.6`（2026-12-10，去掉认领表单入口与首页导语、对客文案去内部词）。
 
 ### Site
 
