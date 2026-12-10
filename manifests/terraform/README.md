@@ -8,7 +8,7 @@
 |------|------|------|
 | 服务端 | 阿里云 FC 3.0 容器（`qtdata-prod`） | `src/provider` 镜像，custom-container，端口 8000 |
 | 镜像仓 | ACR `quanttide/qtdata-provider` | 个人版实例，PUBLIC，tag 随 `provider/v*` |
-| 内容 | 仓内自持 `go:embed` | `GET /content` 原样下发，无存储依赖，改内容 = 发一版 provider |
+| 内容 | OSS 桶 `qtdata-provider` 的 `content/recipes` | `GET /content` 按请求读出，改内容 = 导入一次，不发版 |
 | 存储 | 容器内 `/tmp/qtdata-store` | **临时盘，重启即失**；数据集/项目/任务 CRUD 不承诺持久，持久化待 S3 驱动 |
 | 入口 | API 网关 `/qtdata`（系统级） | 由 `quanttide-platform/scripts/api-gateway/deploy.sh` 维护；FC 直连地址仅作排查 |
 

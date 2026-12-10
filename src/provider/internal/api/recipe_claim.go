@@ -15,6 +15,7 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -31,19 +32,28 @@ const recipeClaimsCollection = "qtdata/recipe-claims"
 // RecipeCatalog 判断配方是否上架；未上架不受理认领。
 type RecipeCatalog func(slug string) bool
 
-// NewRecipeCatalog 用内容里的注册表构造：只认契约里列出的 slug。
-func NewRecipeCatalog() RecipeCatalog {
-	var rows []struct {
-		Slug string `json:"slug"`
+// NewRecipeCatalog 用持久层里的配方注册表构造：只认契约里列出的 slug。
+// 注册表读不到或解析不了时一律不受理（宁可拒认领，也不放宽口径）——
+// 每次请求现读，上线一条配方不用重启。
+func NewRecipeCatalog(st store.Store) RecipeCatalog {
+	return func(slug string) bool {
+		raw, err := content.Load(st)
+		if err != nil {
+			slog.Error("load recipe catalog failed", "error", err)
+			return false
+		}
+		slugs, err := content.Slugs(raw)
+		if err != nil {
+			slog.Error("parse recipe catalog failed", "error", err)
+			return false
+		}
+		for _, s := range slugs {
+			if s == slug {
+				return true
+			}
+		}
+		return false
 	}
-	if err := json.Unmarshal(content.RecipesJSON(), &rows); err != nil {
-		return func(string) bool { return false }
-	}
-	listed := make(map[string]bool, len(rows))
-	for _, r := range rows {
-		listed[r.Slug] = true
-	}
-	return func(slug string) bool { return listed[slug] }
 }
 
 // RecipeClaimHandler 认领记录的处理函数。

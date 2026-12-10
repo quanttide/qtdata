@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### 变更
+
+- **内容不再硬编码进二进制**：`GET /content` 改为按请求从持久层读 `content/recipes`，装配 `version` 闸门载荷；`go:embed` 与 `internal/content/data/recipes.json` 移除。上线一条配方 = 导入一次数据，不发版、不重启；读不到时回 503，不拿空列表冒充「零条配方」
+- **持久层补齐 oss 驱动**：`store` 增加阿里云 OSS 实现（集合 → 前缀，id → `<集合>/<id>.json`），生产 FC 用 `QTDATA_STORE_DRIVER=oss`；数据集 / 项目 / 任务不再落 `/tmp`，实例重启不丢
+- `store.Store` 增加 `Put(collection, id, data)`：按指定 id 写入、不存在则建，内容数据用它，不靠随机 id
+- 认领的配方白名单改从持久层现读（`NewRecipeCatalog(store)`），改内容不用重启
+
+### 新增
+
+- `cmd/qtdata-content`：内容导入与导出。`-file recipes.json` 写入持久层、`-dry-run` 只校验、不带 `-file` 导出到 stdout
+
 ## [0.1.4] - 2026-12-10
 
 ### 变更

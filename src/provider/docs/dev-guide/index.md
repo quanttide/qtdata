@@ -10,14 +10,14 @@ src/provider/
 ├── internal/
 │   ├── api/
 │   │   ├── handler.go        健康检查
-│   │   ├── content.go        内容下发：GET /content（仓内自持字节原样写出）
+│   │   ├── content.go        内容下发：GET /content（按请求读持久层，装配版本闸门）
 │   │   ├── resource.go       三资源共用的泛型 resource[T]（list / get / create / update / delete）
 │   │   ├── dataset.go        数据集：集合名、校验、时间维护、路由注册
 │   │   ├── project.go        项目：同上
 │   │   ├── task.go           任务：同上
 │   │   └── response.go       WriteJSON / WriteError 与错误响应体
 │   ├── middleware/cors.go    跨域：回显 Origin、允许 Authorization、OPTIONS 204
-│   ├── content/              仓内自持内容：content.go（装配 + 版本号）、data/recipes.json
+│   ├── content/              内容：content.go（从持久层读、装配 + 版本号）
 │   ├── model/                资源模型（project.go / task.go / qtdata_dataset.go）
 │   ├── store/store.go        Store 接口、Config、按 driver 分派
 │   ├── store/filestore.go    file 驱动：一集合一 JSON 文件
@@ -55,11 +55,16 @@ src/provider/
 
 ## 存储
 
-`Store` 接口六个方法（`List` / `Get` / `Create` / `Update` / `Delete` / `Close`），按集合名整取整存。file 驱动把集合名映射成文件路径：集合 `qtdata/tasks` → `<QTDATA_STORE_PATH>/qtdata/tasks.json`，文件内是 `id → 原始 JSON` 的映射，`List` 按 id 排序。`store.New` 只实现了 `file` 分支，选 `s3` 会返回 `s3 driver not yet implemented`；`store.Config` 已预留 `driver` 字段。
+`Store` 接口七个方法（`List` / `Get` / `Create` / `Update` / `Put` / `Delete` / `Close`），按集合名整取整存。两个驱动：
+
+- `file`（开发、CI、单机）：集合名映射成文件路径，集合 `qtdata/tasks` → `<QTDATA_STORE_PATH>/qtdata/tasks.json`，文件内是 `id → 原始 JSON` 的映射，`List` 按 id 排序。
+- `oss`（生产 FC）：集合 `content` + id `recipes` → 对象 `content/recipes.json`，对象体就是该记录的 JSON。桶名走 `QTDATA_STORE_PATH`，端点与凭据走 `QTDATA_OSS_ENDPOINT` / `QTDATA_OSS_ACCESS_KEY_ID` / `QTDATA_OSS_ACCESS_KEY_SECRET`。
+
+`Put` 是按指定 id 写入（不存在则建），内容数据（`content/recipes`）用它，不靠随机 id。
 
 ## 服务边界
 
-本服务做两类事：一类是资源存取，另一类是仓内自持内容的只读下发。资源存取管三件事的持久化：数据集、项目、任务。内容下发（`GET /content`）走 `internal/content` 的 `go:embed` 字节，不碰 store、无写端点——数据在仓里，改内容 = 改 JSON 再发一版。
+本服务做两类事：一类是资源存取，另一类是内容下发。资源存取管三件事的持久化：数据集、项目、任务。内容下发（`GET /content`）同样走 store：`internal/content` 按请求读 `content/recipes`，装配成带 `version` 的载荷；写由 `cmd/qtdata-content` 做，服务本身无写端点。数据在持久层，改内容不发版。
 
 数据处理的流程语义不在这里。`data/roadmap/qtcloud-data/spec.md` 把流程分两层——`blueprint.steps`（流程规格，设计态）与 `pipeline.states`（可执行状态机，实现态）——两层都在 CLI 侧：`src/cli/src/stage/design.rs`、`stage/implement.rs` 生成与投影，`stage/process.rs` 消费 `pipeline.states` 在本地跑状态机。所以"流程状态流转与进度追踪"由 CLI 的 `process` 命令承担，不是本服务的端点。
 

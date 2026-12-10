@@ -7,7 +7,7 @@
 | 方法 | 路径 | 说明 |
 |:-----|:-----|:-----|
 | GET | `/health` | 健康检查，返回 `{"status":"ok"}` |
-| GET | `/content` | Lite 内容载荷：配方注册表 + `version`，仓内自持只读下发 |
+| GET | `/content` | Lite 内容载荷：配方注册表 + `version`，按请求从持久层读出 |
 | GET | `/datasets` | 数据集列表，返回数组 |
 | POST | `/datasets` | 创建数据集 |
 | GET | `/datasets/{id}` | 数据集详情 |

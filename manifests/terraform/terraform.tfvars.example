@@ -1,3 +1,6 @@
 # 复制为 terraform.tfvars 并填写实际值（image 由 CI 注入，本机 apply 时手填 ACR 地址）
 region      = "cn-hangzhou"
 environment = "prod"
+# 持久层（OSS）凭据：CI 从 secrets 注入；本机 apply 时手填，不提交
+store_access_key_id     = "***"
+store_access_key_secret = "***"

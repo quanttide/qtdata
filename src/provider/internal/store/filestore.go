@@ -172,6 +172,22 @@ func (fs *fileStore) Update(collection, id string, data []byte) error {
 	return fs.saveCollection(collection, records)
 }
 
+// Put 按指定 ID 写入记录，不存在则建。
+func (fs *fileStore) Put(collection, id string, data []byte) error {
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+
+	records, err := fs.loadCollection(collection)
+	if err != nil {
+		return err
+	}
+	if !json.Valid(data) {
+		return fmt.Errorf("store: %s/%s: 记录不是合法 JSON", collection, id)
+	}
+	records[id] = json.RawMessage(data)
+	return fs.saveCollection(collection, records)
+}
+
 // Delete 删除集合中指定 ID 的记录。
 func (fs *fileStore) Delete(collection, id string) error {
 	fs.mu.Lock()

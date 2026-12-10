@@ -1,7 +1,8 @@
 # ============================================================
 # provider（qtdata 数据面）—— 阿里云 FC 3.0 容器部署
-# 内容（GET /content）仓内自持、go:embed 原样下发；数据集 / 项目 / 任务 CRUD 落 filestore。
-# 容器内只有 /tmp 可写，store 落 /tmp/qtdata-store：实例重启即失，持久化待 S3 驱动（见 provider 路线图）。
+# 内容（GET /content）与数据集 / 项目 / 任务 CRUD 同走持久层：生产用 oss 驱动落桶
+# var.store_bucket，键 content/recipes 存配方注册表。容器内不落业务数据，实例重启不丢。
+# 上线一条配方 = 用 cmd/qtdata-content 把注册表写进桶，不发版、不重启。
 # ============================================================
 
 # FC 默认角色：允许 FC 服务挂载弹性网卡访问 VPC（应用级）
@@ -26,7 +27,7 @@ resource "alicloud_ram_role_policy_attachment" "fc_vpc" {
 
 resource "alicloud_fcv3_function" "this" {
   function_name   = local.app_name_prefix
-  description     = "qtdata 数据面（仓内自持内容 + 数据集/项目/任务 CRUD）"
+  description     = "qtdata 数据面（内容下发 + 数据集/项目/任务 CRUD，落 OSS 持久层）"
   runtime         = "custom-container"
   handler         = "index.handler"
   cpu             = 0.5
@@ -42,9 +43,13 @@ resource "alicloud_fcv3_function" "this" {
   }
 
   environment_variables = {
-    QTDATA_ADDR       = ":8000"
-    QTDATA_STORE_PATH = local.store_path
-    QTDATA_LOG_FORMAT = "json"
+    QTDATA_ADDR                  = ":8000"
+    QTDATA_STORE_DRIVER          = "oss"
+    QTDATA_STORE_PATH            = local.store_bucket
+    QTDATA_OSS_ENDPOINT          = var.oss_endpoint
+    QTDATA_OSS_ACCESS_KEY_ID     = var.store_access_key_id
+    QTDATA_OSS_ACCESS_KEY_SECRET = var.store_access_key_secret
+    QTDATA_LOG_FORMAT            = "json"
     # 认领走身份云（<base>/qtcloud-auth）；验证结论不在这里，故无机器令牌
     QTDATA_API_BASE_URL = "https://api.quanttide.com"
   }

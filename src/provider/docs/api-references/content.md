@@ -2,7 +2,7 @@
 
 `GET /content` 一次下发数据 Lite 需要的全部内容：配方注册表（目录、归属、摘要、状态与六步实做方案同址）。
 
-数据来自仓内文件 `internal/content/data/recipes.json`，经 `go:embed` 原样下发，不经 store、不落盘、不改写。改内容的方式是改 JSON 再发一版 provider，Lite 不用重新部署。
+数据在持久层的 `content/recipes`：开发用 file 驱动（`QTCLOUD…` 同形的 `QTDATA_STORE_*` 配置），生产用 oss 驱动落桶。每次请求现读，改内容 = 改持久层里的那份数据，不发版、不重启，Lite 不用重新部署。
 
 ## 载荷
 
@@ -59,4 +59,17 @@
 
 ## 加一条配方
 
-改 `internal/content/data/recipes.json` 追加一条记录（`slug` 唯一、`steps` 非空），跑 `go test ./internal/content/`，发一版 provider。不改代码。
+把注册表 JSON 追加一条记录（`slug` 唯一、`steps` 非空），用 `cmd/qtdata-content` 写进持久层：
+
+```bash
+# 本机 file 驱动
+go run ./cmd/qtdata-content -file recipes.json
+
+# 生产：写进 OSS 桶（凭据走 QTDATA_OSS_*）
+QTDATA_STORE_DRIVER=oss QTDATA_STORE_PATH=qtdata-provider go run ./cmd/qtdata-content -file recipes.json
+
+# 核对持久层里那份
+go run ./cmd/qtdata-content
+```
+
+不发版、不重启 provider，Lite 下一次请求就能读到。

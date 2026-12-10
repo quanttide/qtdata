@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### 变更
+
+- 配方数据不再随 provider 版本走：内容放持久层、按请求读出，上线一条配方只需导入数据，不发版、不重启；新增 `qtdata-content` 导入导出命令
+- 数据集 / 项目 / 任务改为持久存储，服务重启不丢
+
 ### 文档
 
 - ROADMAP 归位各 scope 顶层（`src/{cli,lite,provider,studio,site}/ROADMAP.md`、`tests/`、`tests/screens/`），禁止再放 `docs/dev-guide/`：存量 6 个全部迁出、移空的 dev-guide 目录已清，引用同步到 README 与 AGENTS 文档索引

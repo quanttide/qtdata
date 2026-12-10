@@ -38,8 +38,9 @@ func Load(path string) (*Config, error) {
 			APIBaseURL: "https://api.quanttide.com",
 		},
 		Store: store.Config{
-			Driver: "file",
-			Path:   "data",
+			Driver:   "file",
+			Path:     "data",
+			Endpoint: "oss-cn-hangzhou.aliyuncs.com",
 		},
 		Log: LogConfig{Level: "info", Format: "text"},
 	}
@@ -59,6 +60,9 @@ func Load(path string) (*Config, error) {
 	cfg.Server.APIToken = env("QTDATA_API_TOKEN", "API_TOKEN", cfg.Server.APIToken)
 	cfg.Store.Driver = env("QTDATA_STORE_DRIVER", "STORE_DRIVER", cfg.Store.Driver)
 	cfg.Store.Path = env("QTDATA_STORE_PATH", "STORE_PATH", cfg.Store.Path)
+	cfg.Store.Endpoint = env("QTDATA_OSS_ENDPOINT", "OSS_ENDPOINT", cfg.Store.Endpoint)
+	cfg.Store.AccessKeyID = env("QTDATA_OSS_ACCESS_KEY_ID", "OSS_ACCESS_KEY_ID", cfg.Store.AccessKeyID)
+	cfg.Store.AccessKeySecret = env("QTDATA_OSS_ACCESS_KEY_SECRET", "OSS_ACCESS_KEY_SECRET", cfg.Store.AccessKeySecret)
 	cfg.Log.Level = env("QTDATA_LOG_LEVEL", "LOG_LEVEL", cfg.Log.Level)
 	cfg.Log.Format = env("QTDATA_LOG_FORMAT", "LOG_FORMAT", cfg.Log.Format)
 
