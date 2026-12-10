@@ -2,7 +2,7 @@
 
 > 更新日期：2026-12-10
 > 仓库：quanttide/qtdata
-> 最新 commit：c256996 (2026-12-10)
+> 最新 commit：d98b8cd (2026-12-10)
 > 版本记录：`CHANGELOG.md`、`src/cli/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/provider/CHANGELOG.md`、`src/studio/CHANGELOG.md`、`src/site/CHANGELOG.md`
 
 ## 业务定位（2026-09-04 确认）
@@ -18,7 +18,7 @@ qtdata 的业务模式是**组合积木**——可拼装、按需组合，而非
 | Root | 仓库根 | v0.1.0（2026-12-10） | 仓库级记录（发布工程、运维），组件变更归各组件 CHANGELOG |
 | CLI | `src/cli` | 0.1.0（无 tag，CHANGELOG 记 `v0.0.1`） | 骨架，2026-06-23 后未再改动 |
 | Provider | `src/provider` | provider/v0.1.3（2026-12-09；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + filestore 持久化 |
-| Studio | `src/studio` | studio/v0.1.0（2026-09-24） | 观测面展示件，入口 `studio.data.quanttide.com` |
+| Studio | `src/studio` | 0.1.1 待发（重写完成 2026-12-10；最后发布 studio/v0.1.0） | 观测面：配方链路，入口 `studio.data.quanttide.com` |
 | Lite | `src/lite` | lite/v0.1.3（2026-12-08） | 对外轻量消费面，入口 `lite.data.quanttide.com` |
 | Site | `src/site` | 0.1.0（2026-09-08，无 tag） | 首页已建，未部署 |
 
@@ -32,7 +32,7 @@ Go 服务端（stdlib net/http，模块 `qtdata-provider`）：`cmd/server` 装�
 
 ### Studio
 
-Flutter 客户端。详情页为 5 Tab（总览/数据/项目/商务/资产）；`lib/` 按域分：**project / data / business / asset 四域 + 跨域 `app/`**（2026-09-24 落，每个域内 `models/ views/ screens/`）；数据来自 `assets/data/seed_projects.json`；已做移动端适配（<640px 隐藏侧栏）。最后发布 `studio/v0.1.0`（2026-09-24）；入口 `studio.data.quanttide.com`（2026-09-24 起），CI 在 `studio/*` tag 上构建部署、分支与 PR 上跑门禁（format + analyze + test）。
+Flutter 客户端（观测面，**2026-12-10 按配方链路推翻重写**）：配方目录与详情四段（目标 / 本单接入 / 步骤 / 验收标准，数据源 `GET /content`）、认领单（默认全量可切「我的」，数据源 provider 新增 `GET /recipe-claims/all`）、我的（身份云登录）；`lib/` 按域分 `app/ auth/ recipe/ claim/`，单文件 ≤250，seed JSON 已退出运行时；移动端改底部导航（<640px）。待发 `studio/v0.1.1`；入口 `studio.data.quanttide.com`（2026-09-24 起），CI 在 `studio/*` tag 上构建部署、分支与 PR 上跑门禁（format + analyze + test + 字体字符）。验收观测（F3）未做：判定归量潮数据云，读取方式未定。
 
 ### Lite
 
@@ -94,7 +94,7 @@ React 19 + TypeScript + Vite 展示站，技术栈对齐 qtclass-site。首页�
 
 ## 已知不一致（待处理）
 
-1. CLI 的 ROADMAP 落后于实现（Studio 那份 2026-09-24 已按契约重写并补齐三件套）；Provider 与 Studio 的包名互不一致（`qtdata-process` vs `qtdata-data`）
+1. CLI 的 ROADMAP 落后于实现（Studio 那份 2026-12-10 已按配方链路重写）；原「Provider 与 Studio 包名互不一致（`qtdata-process` vs `qtdata-data`）」已随 studio 重写消除——studio 不再自留模型
 2. CLI 自 2026-06-25 后无改动——它却是「需求拆解」唯一实现落点
-3. Provider 无持久化 + Studio 用 seed JSON → 端到端跑不了真实数据链路
+3. Provider 无持久化（filestore 落 `/tmp`，实例重启即失）→ 端到端跑不了真实数据链路；studio 侧已改真数据源（2026-12-10），卡点在 provider
 4. tag 与工程文件版本号不一致（CLI：无 tag / CHANGELOG 记 v0.0.1 / Cargo.toml 已是 0.1.0）
