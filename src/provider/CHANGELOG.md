@@ -10,8 +10,8 @@
 
 - `PUT /api/v1/qtdata/recipe-claims/{id}/acceptance`（写验证结论）、`GET /api/v1/qtdata/recipe-claims/all`（全量台账）
 - `QTDATA_API_TOKEN` 配置与令牌守卫、terraform 变量 `api_token`
-- 删掉 `scripts/run-recipe-market-management.mjs`：它以验证方身份写结论，职责已归数据云的验证任务
 - 认领记录上的 `marks` / `history` / 派生 `verified` / `progress` 字段
+- 删掉 `scripts/run-recipe-market-management.mjs`：它以验证方身份写结论，职责已归数据云的验证任务
 
 ## [0.1.2] - 2026-12-09
 
