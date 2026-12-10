@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### 发布工程
 
 - CHANGELOG 版本标题统一为裸版本（`## [0.1.3]`）：provider / studio 原带 scope 前缀，`qtcloud-devops` 按剥掉 scope 的裸版本查，导致 provider 恒报「版本冲突」、studio 解析失败使 audit 假通过且 Release notes 为空
