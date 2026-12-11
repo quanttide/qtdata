@@ -20,7 +20,7 @@ qtdata 的业务模式是**组合积木**——可拼装、按需组合，而非
 | Provider | `src/provider` | provider/v0.1.5（2026-12-10；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + 内容下发 + 认领；内容与领域记录同走持久层（file / oss），配方不再硬编码进二进制 |
 | Studio | `src/studio` | studio/v0.1.1（2026-12-10） | 观测面：配方链路，入口 `studio.data.quanttide.com` |
 | Lite | `src/lite` | lite/v0.1.6（2026-12-10） | 对外轻量消费面，入口 `lite.data.quanttide.com` |
-| Site | `src/site` | site/v0.1.1（2026-12-11） | 展示站：首页已改版并上线，入口 `data.quanttide.com` |
+| Site | `src/site` | site/v0.1.2（2026-12-11） | 展示站：首页已改版并上线，入口 `data.quanttide.com` |
 
 ### CLI
 
@@ -40,7 +40,7 @@ React 19 + Vite 静态站（照 qtclass lite 惯例），对外轻量消费面�
 
 ### Site
 
-React 19 + TypeScript + Vite 展示站，技术栈对齐 qtclass-site。首页九区块：首屏、两种交付路径、我们为谁服务、你会经历什么、交付什么、服务规模、项目案例、常见问题、页脚；副题「通过平台提供数据处理服务」，有现成配方按配方执行、无对应配方继续定制且报价更高。部署链路已做：OSS 桶 `qtdata-site` + CDN `data.quanttide.com`，CI 在 `site/*` tag 上构建部署。
+React 19 + TypeScript + Vite 展示站，技术栈对齐 qtclass-site。首页五区块：首屏、服务对象、服务亮点、服务模式、页脚；副题「通过平台提供数据处理服务」，标准化配方为主、定制为增值服务。部署链路已做：OSS 桶 `qtdata-site` + CDN `data.quanttide.com`，CI 在 `site/*` tag 上构建部署。
 
 ## 战略差距分析
 
