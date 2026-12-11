@@ -32,6 +32,14 @@ jobs:
       - name: Install MyST
         run: npm install -g mystmd
 
+      - name: Cache MyST templates
+        uses: actions/cache@v4
+        with:
+          path: docs/_build/templates
+          key: myst-templates-${{ hashFiles('docs/myst.yml') }}
+          restore-keys: |
+            myst-templates-
+
       - name: Build
         working-directory: docs
         run: myst build --html
