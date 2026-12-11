@@ -2,88 +2,39 @@ import './App.css'
 
 const audiences = [
   {
-    name: '科研团队',
-    description:
-      '高校经管专业的研究者，需要把原始数据清洗加工为可直接用于论文分析的数据集。交付附带完整处理日志，论文评审时可溯源。',
+    who: '高校经管专业的教师与研究生。',
+    what: '将问卷与面板原始数据处理为可直接用于论文分析的数据集。',
   },
   {
-    name: '企业研发团队',
-    description:
-      '生物科技等高新科技公司，需要从大规模非结构化数据中提取结构化信息，用于构建知识库或模型训练。',
+    who: '生物科技等高新科技企业的数据与研发团队。',
+    what: '从非结构化材料中提取结构化字段，用于知识库构建与模型训练。',
   },
 ]
 
-const routes: {
+const highlights = [
+  {
+    name: '标准化交付单元',
+    description: '交付单元是一份数据配方：来源、交付列、步骤与验收标准写在其中，连同执行记录一并交付。',
+  },
+  {
+    name: '可复现与溯源',
+    description: '同一份配方重跑得到同一份结果；任一字段都能追到它的来源与处理步骤。',
+  },
+]
+
+const modes: {
   name: string
   description: string
   link?: { text: string; href: string }
 }[] = [
   {
-    name: '平台上有现成配方',
-    description:
-      '配方写清数据从哪取、交付哪几列、什么样的结果算合格。照着执行，成本与周期可预期，报价按配方计。',
+    name: '标准',
+    description: '按平台上的现成配方执行，报价按配方计。',
     link: { text: '看现成配方', href: 'https://lite.data.quanttide.com' },
   },
   {
-    name: '平台上没有对应配方',
-    description:
-      '照样承接。按需求从零设计处理方案，沟通与试错都更费工，报价高于按配方执行，交付标准不变。',
-  },
-]
-
-const steps = [
-  { name: '需求沟通', description: '你告诉我们数据现状与期望结果，我们评估可行性并给出技术方案概要。' },
-  { name: '方案确认', description: '细化处理方案，明确交付物清单与周期，签订合同后启动。' },
-  { name: '执行与同步', description: '按计划执行，定期发送进度报告，过程中可随时查看处理日志与中间结果。' },
-  { name: '交付与验收', description: '交付最终数据集及配套文档（数据字典、处理报告等），确认无误后结清尾款。' },
-  { name: '后续支持', description: '交付后如有数据理解或使用上的问题，提供一定期限的答疑支持。' },
-]
-
-const deliverables = [
-  {
-    name: '数据蓝图',
-    description: '设计阶段交付，描述从原始到目标状态的处理方案与链路设计。',
-  },
-  {
-    name: '数据集',
-    description: '实施阶段交付，清洗后的结构化数据，附数据字典与字段说明。',
-  },
-  {
-    name: '数据报告',
-    description: '交付阶段交付，记录每步处理逻辑、参数与中间结果，可复现、可审计。',
-  },
-]
-
-const scale = [
-  { name: '服务规模', description: '已为多所高校课题组与高新科技企业提供数据处理服务。' },
-  { name: '数据条目', description: '平均在 100 万以上，最大数十亿。' },
-  { name: '单项目数据量', description: '平均在 50 GB 以上，最大 10 TB。' },
-  { name: '项目周期', description: '一般一周到三个月，具体按项目规模定。' },
-]
-
-const caseStudy = {
-  scene: '一位高校研究者拿到合作工厂的问卷与工序产量数据，字段格式不一、编码混用，直接建模跑不起来。',
-  action: '我们逐列做分布检查、核对计分方向、建立工序别名映射，把三块模块清洗对齐后交付，并附处理日志。',
-  quote: '多亏你们帮忙处理这些混乱，让我可以专注于自己的研究，不用天天跟 Excel 打架。',
-}
-
-const faqs = [
-  {
-    question: '适合多大的项目？',
-    answer: '数据条目百万到数十亿、单项目数据量 1 GB 到 10 TB 均可承接。',
-  },
-  {
-    question: '交付周期多久？',
-    answer: '一般一周到三个月；按平台现成配方执行的部分通常更快。',
-  },
-  {
-    question: '怎么计价？',
-    answer:
-      '平台上有现成配方的按配方执行计；没有对应配方的按定制计，费用更高。两种方式都分阶段付款。',
-  },
-  {
-    question: '数据安全怎么保障？',
-    answer: '可签署保密协议，数据集归客户所有。',
+    name: '定制',
+    description: '在现有配方基础上组合，或为新需求制作新配方，交付标准与标准模式一致。',
   },
 ]
 
@@ -94,7 +45,7 @@ export default function App() {
         <h1>量潮数据</h1>
         <p className="tagline">通过平台提供数据处理服务</p>
         <p className="intro">
-          服务国内外高校科研团队与高新科技企业，把原始数据变成可靠、可用的结构化数据。
+          面向经管研究者与高新科技企业，把原始数据加工成可直接用于分析的数据集。
         </p>
         <a className="primaryAction" href="mailto:data@quanttide.com">
           描述你的需求
@@ -102,9 +53,33 @@ export default function App() {
       </section>
 
       <section className="block">
-        <h2>两种交付路径</h2>
+        <h2>服务对象</h2>
         <div className="cardGrid">
-          {routes.map((item) => (
+          {audiences.map((item) => (
+            <div key={item.who} className="card">
+              <p className="cardWho">{item.who}</p>
+              <p className="cardText">{item.what}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="block">
+        <h2>服务亮点</h2>
+        <div className="cardGrid">
+          {highlights.map((item) => (
+            <div key={item.name} className="card">
+              <h3>{item.name}</h3>
+              <p className="cardText">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="block">
+        <h2>服务模式</h2>
+        <div className="cardGrid">
+          {modes.map((item) => (
             <div key={item.name} className="card">
               <h3>{item.name}</h3>
               <p className="cardText">{item.description}</p>
@@ -116,76 +91,6 @@ export default function App() {
             </div>
           ))}
         </div>
-      </section>
-
-      <section className="block">
-        <h2>我们为谁服务</h2>
-        <div className="cardGrid">
-          {audiences.map((item) => (
-            <div key={item.name} className="card">
-              <h3>{item.name}</h3>
-              <p className="cardText">{item.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="block">
-        <h2>你会经历什么</h2>
-        <ol className="stepList">
-          {steps.map((item) => (
-            <li key={item.name} className="step">
-              <h3>{item.name}</h3>
-              <p className="cardText">{item.description}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="block">
-        <h2>交付什么</h2>
-        <div className="cardGrid">
-          {deliverables.map((item) => (
-            <div key={item.name} className="card">
-              <h3>{item.name}</h3>
-              <p className="cardText">{item.description}</p>
-            </div>
-          ))}
-        </div>
-        <p className="note">数据集归客户。数据报告与数据蓝图知识产权双方共有。</p>
-      </section>
-
-      <section className="block">
-        <h2>服务规模</h2>
-        <dl className="factList">
-          {scale.map((item) => (
-            <div key={item.name} className="fact">
-              <dt>{item.name}</dt>
-              <dd>{item.description}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="block">
-        <h2>项目案例</h2>
-        <div className="card">
-          <p className="cardText">{caseStudy.scene}</p>
-          <p className="cardText">{caseStudy.action}</p>
-          <blockquote className="quote">{caseStudy.quote}</blockquote>
-        </div>
-      </section>
-
-      <section className="block">
-        <h2>常见问题</h2>
-        <dl className="faqList">
-          {faqs.map((item) => (
-            <div key={item.question} className="faq">
-              <dt>{item.question}</dt>
-              <dd>{item.answer}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <footer className="footer">

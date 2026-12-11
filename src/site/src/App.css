@@ -46,8 +46,14 @@
 
 .cardGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: 1fr;
   gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .cardGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .card {
@@ -60,6 +66,12 @@
 .card h3 {
   margin: 0 0 0.5rem;
   font-size: 1.05rem;
+}
+
+.cardWho {
+  font-size: 0.9rem;
+  color: #4152c4;
+  margin: 0 0 0.5rem;
 }
 
 .cardText {
@@ -83,73 +95,6 @@
 
 .cardLink:hover {
   text-decoration: underline;
-}
-
-.stepList {
-  margin: 0;
-  padding-left: 1.4rem;
-}
-
-.step {
-  margin-bottom: 1rem;
-}
-
-.step h3 {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
-}
-
-.factList {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
-}
-
-.fact {
-  padding: 1rem 1.25rem;
-  border-left: 3px solid #4152c4;
-  background: #fff;
-}
-
-.fact dt {
-  font-size: 0.9rem;
-  color: #4152c4;
-  margin-bottom: 0.25rem;
-}
-
-.fact dd {
-  margin: 0;
-  font-size: 0.95rem;
-  color: #555;
-}
-
-.quote {
-  margin: 1rem 0 0;
-  padding-left: 1rem;
-  border-left: 3px solid #d8d8e8;
-  color: #444;
-  font-size: 0.95rem;
-}
-
-.faqList {
-  margin: 0;
-}
-
-.faq {
-  padding: 0.9rem 0;
-  border-bottom: 1px solid #ececf2;
-}
-
-.faq dt {
-  font-weight: 600;
-  margin-bottom: 0.35rem;
-}
-
-.faq dd {
-  margin: 0;
-  font-size: 0.95rem;
-  color: #555;
 }
 
 .footer {
