@@ -1,10 +1,10 @@
 # 部署
 
-三端各自独立发版：provider 是 FC 容器函数，lite 是静态站，studio 是 Flutter Web。配方内容不随它们走——内容在持久层，导入一次即可生效。
+三个组件各自独立发版：provider 是 FC 容器函数，lite 是静态站，studio 是 Flutter Web。配方内容不随它们走——内容在持久层，导入一次即可生效。
 
-## 落点
+## 部署位置
 
-| 组件 | 产物 | 落点 | 入口 |
+| 组件 | 产物 | 部署位置 | 入口 |
 |:-----|:-----|:-----|:-----|
 | provider | 容器镜像 | 阿里云 FC 函数（Terraform：`manifests/terraform`） | `https://api.quanttide.com/qtdata` |
 | lite | Vite 静态站 | OSS 桶 `qtdata-lite` + CDN | `https://lite.data.quanttide.com` |
