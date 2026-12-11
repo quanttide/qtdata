@@ -1,7 +1,7 @@
 version: 1
 project:
   title: 量潮数据
-  description: 把零散数据加工成可复用的配方——每条配方写清来源、交付列与验收判定
+  description: 通过平台提供数据处理服务——有现成配方按配方执行，没有对应配方继续定制
   toc:
     - file: index.md
     - title: 介绍
