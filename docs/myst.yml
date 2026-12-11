@@ -1,6 +1,6 @@
 version: 1
 project:
-  title: 量潮数据
+  title: 量潮数据产品文档
   description: 通过平台提供数据处理服务——有现成配方按配方执行，没有对应配方继续定制
   toc:
     - file: index.md
