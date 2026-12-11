@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 展示站上线：桶 `qtdata-site` + CDN `data.quanttide.com`，`site/*` tag 触发构建部署；首页改版为九区块，副题讲清「通过平台提供数据处理服务」，并分出两条交付路径（有现成配方按配方执行、无对应配方继续定制且报价更高）
+
 ### 变更
 
 - 文档站上线：`docs/` 按 qtconsult 体例成站（介绍、用户指南、API参考、开发者指南、部署），`docs/*` tag 构建 MyST 站并上传 OSS、刷新 CDN，入口 <https://docs.data.quanttide.com>（首版 docs/v0.1.0-alpha.1）

@@ -11,56 +11,159 @@
 
 .tagline {
   font-size: 1.25rem;
-  color: #555;
+  color: #333;
   margin: 0 0 0.75rem;
 }
 
 .intro {
-  color: #777;
-  margin: 0;
+  font-size: 1rem;
+  color: #555;
+  margin: 0 0 1.5rem;
+  max-width: 40em;
 }
 
-.clouds {
-  margin-top: 3rem;
+.primaryAction {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border-radius: 10px;
+  background: #4152c4;
+  color: #fff;
+  font-size: 1rem;
 }
 
-.clouds h2 {
+.primaryAction:hover {
+  background: #33419c;
+}
+
+.block {
+  margin-top: 3.5rem;
+}
+
+.block h2 {
   font-size: 1.25rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.cloud-grid {
+.cardGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1rem;
 }
 
-.cloud-card {
-  display: block;
+.card {
   padding: 1.25rem;
   border: 1px solid #e5e5ee;
   border-radius: 12px;
   background: #fff;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.cloud-card:hover {
-  border-color: #4152c4;
-  box-shadow: 0 4px 16px rgba(65, 82, 196, 0.12);
+.card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
 }
 
-.cloud-card h3 {
-  margin: 0 0 0.25rem;
+.cardText {
+  font-size: 0.95rem;
+  color: #555;
+  margin: 0;
 }
 
-.cloud-card .domain {
-  font-size: 0.85rem;
+.note {
+  font-size: 0.9rem;
+  color: #666;
+  margin: 1rem 0 0;
+}
+
+.cardLink {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
   color: #4152c4;
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+}
+
+.stepList {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.step {
+  margin-bottom: 1rem;
+}
+
+.step h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.factList {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.fact {
+  padding: 1rem 1.25rem;
+  border-left: 3px solid #4152c4;
+  background: #fff;
+}
+
+.fact dt {
+  font-size: 0.9rem;
+  color: #4152c4;
+  margin-bottom: 0.25rem;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.quote {
+  margin: 1rem 0 0;
+  padding-left: 1rem;
+  border-left: 3px solid #d8d8e8;
+  color: #444;
+  font-size: 0.95rem;
+}
+
+.faqList {
+  margin: 0;
+}
+
+.faq {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #ececf2;
+}
+
+.faq dt {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.faq dd {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e5ee;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.footer p {
   margin: 0 0 0.5rem;
 }
 
-.cloud-card .description {
-  font-size: 0.9rem;
-  color: #666;
-  margin: 0;
+.footer a {
+  color: #4152c4;
 }
