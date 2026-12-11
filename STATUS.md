@@ -20,7 +20,7 @@ qtdata 的业务模式是**组合积木**——可拼装、按需组合，而非
 | Provider | `src/provider` | provider/v0.1.5（2026-12-10；原 `provider/v0.0.1` 已改标为 `provider/v0.1.0`） | Go 服务端，三资源 CRUD + 内容下发 + 认领；内容与领域记录同走持久层（file / oss），配方不再硬编码进二进制 |
 | Studio | `src/studio` | studio/v0.1.1（2026-12-10） | 观测面：配方链路，入口 `studio.data.quanttide.com` |
 | Lite | `src/lite` | lite/v0.1.6（2026-12-10） | 对外轻量消费面，入口 `lite.data.quanttide.com` |
-| Site | `src/site` | 0.1.0（2026-09-08，无 tag） | 展示站：首页已改版并上线，入口 `data.quanttide.com` |
+| Site | `src/site` | site/v0.1.1（2026-12-11） | 展示站：首页已改版并上线，入口 `data.quanttide.com` |
 
 ### CLI
 
