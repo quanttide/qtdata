@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### 修复
+
+- 路线图链接改指 scope 根：`src/cli`、`src/provider` 的开发指南由已并入的 `docs/dev-guide/roadmap.md` 改为 `../../ROADMAP.md`；`src/provider/ROADMAP.md` 的「开发指南」改指 `docs/dev-guide/index.md`
+
 ### 新增
 
 - 展示站上线：桶 `qtdata-site` + CDN `data.quanttide.com`，`site/*` tag 触发构建部署；首页改版为九区块，副题讲清「通过平台提供数据处理服务」，并分出两条交付路径（有现成配方按配方执行、无对应配方继续定制且报价更高）
