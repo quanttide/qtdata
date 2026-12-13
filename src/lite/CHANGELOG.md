@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7] - 2026-12-14
+
+### 变更
+
+- 依赖固定 `quanttide-auth` `0.1.1`、`react-quanttide-auth` `0.1.1`（原写 `^0.1.0-alpha.6` / `^0.1.0-alpha.2`，实际停在旧预发布）。
+- 认证地址改由 `QTCLOUD_AUTH_BASE_URL` 注入：`vite.config.ts` 加 `injectEnv` 映射进产物；`deploy-lite.yml` 注入项同步改名，变量名不带 `VITE_` 前缀。
+
 ## [0.1.6] - 2026-12-10
 
 ### 变更
