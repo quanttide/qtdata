@@ -37,7 +37,8 @@ jobs:
       - name: Build
         working-directory: src/lite
         env:
-          VITE_QTCLOUD_AUTH_BASE_URL: ${{ vars.QTCLOUD_AUTH_BASE_URL }}
+          # 环境变量不带 VITE_ 前缀（仓库约定），vite.config.ts 的 injectEnv 映射进产物
+          QTCLOUD_AUTH_BASE_URL: ${{ vars.QTCLOUD_AUTH_BASE_URL }}
           VITE_QTDATA_API_BASE_URL: ${{ vars.QTDATA_API_BASE_URL }}
         run: npm run build
 
