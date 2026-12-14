@@ -13,8 +13,13 @@
 ### 变更
 
 - 文档站上线：`docs/` 按 qtconsult 体例成站（介绍、用户指南、API参考、开发者指南、部署），`docs/*` tag 构建 MyST 站并上传 OSS、刷新 CDN，入口 <https://docs.data.quanttide.com>（首版 docs/v0.1.0-alpha.1）
-- 配方数据不再随 provider 版本走：内容放持久层、按请求读出，上线一条配方只需导入数据，不发版、不重启；新增 `GET/PUT /content/recipes` 导入导出端点（写要身份云 Bearer），原 `cmd/qtdata-content` 命令下线
+- 配方数据不再随 provider 版本走：内容放持久层、按请求读出，上线一条配方只需导入数据，不发版、不重启；新增 `GET /recipes`（导出）与 `PUT /recipes`（整体替换）端点（写要身份云 Bearer），原 `cmd/qtdata-content` 命令下线
 - 数据集 / 项目 / 任务改为持久存储，服务重启不丢
+- 内容端点去掉 `/content` 前缀：`GET /content` → `GET /recipes/`（载荷），`GET/PUT /content/recipes` → `GET/PUT /recipes`；网关路由与 lite / studio 同步
+
+### 移除
+
+- recipe-claims 整组 API 与认领客户端功能下线（2026-12-14 用户裁定）：provider 四个 `/recipe-claims` 端点连同 `model.RecipeClaim` 与上架判定链路，lite 的已认领/未认领与「我的」页，studio 的认领单与导航入口
 
 ### 文档
 
