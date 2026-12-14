@@ -62,8 +62,8 @@ func main() {
 	srv.Shutdown(ctx)
 }
 
-// buildRouter 组装路由：健康检查 + 内容下发 + 三个领域资源的 CRUD。
-// 内容（/content）与 CRUD 同走 store：开发 file 驱动、生产 oss 驱动，内容不硬编码进二进制。
+// buildRouter 组装路由：健康检查 + 内容下发与维护 + 三个领域资源的 CRUD。
+// 内容（/recipes）与 CRUD 同走 store：开发 file 驱动、生产 oss 驱动，内容不硬编码进二进制。
 func buildRouter(st store.Store, cfg *config.Config) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", api.Health)
@@ -75,8 +75,6 @@ func buildRouter(st store.Store, cfg *config.Config) *http.ServeMux {
 
 	// 领域路由注册点
 	api.RegisterDatasetRoutes(mux, st)
-	claims := api.NewRecipeClaimHandler(st, auth, api.NewRecipeCatalog(st))
-	api.RegisterRecipeClaimRoutes(mux, claims)
 	api.RegisterProjectRoutes(mux, st)
 	api.RegisterTaskRoutes(mux, st)
 

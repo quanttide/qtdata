@@ -84,17 +84,6 @@ func TestValidateRejects(t *testing.T) {
 	}
 }
 
-func TestLiveSlugs(t *testing.T) {
-	slugs, err := LiveSlugs([]byte(sample))
-	if err != nil {
-		t.Fatalf("LiveSlugs: %v", err)
-	}
-	if len(slugs) != 1 || slugs[0] != "demo-a" {
-		t.Fatalf("slugs = %v", slugs)
-	}
-}
-
-// 内容不在持久层里是故障，不能当「零条配方」糊过去。
 func TestLoadMissingIsError(t *testing.T) {
 	if _, err := Load(newStore(t)); err == nil {
 		t.Fatal("持久层没有内容时 Load 应报错")

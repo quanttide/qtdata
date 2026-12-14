@@ -1,22 +1,21 @@
 # 接口参考
 
-三个资源共用一套写法：集合路径支持 `GET` 列表与 `POST` 创建，`/{id}` 支持 `GET` / `PUT` / `DELETE`。一份资源一篇：[数据集](datasets.md)、[项目](projects.md)、[任务](tasks.md)。内容下发单独一篇：[内容](content.md)；配方认领单独一篇：[配方认领](recipe-claims.md)。
+三个资源共用一套写法：集合路径支持 `GET` 列表与 `POST` 创建，`/{id}` 支持 `GET` / `PUT` / `DELETE`。一份资源一篇：[数据集](datasets.md)、[项目](projects.md)、[任务](tasks.md)。内容下发与维护单独一篇：[内容](content.md)。
 
 ## 路径
 
 | 方法 | 路径 | 说明 |
 |:-----|:-----|:-----|
 | GET | `/healthz` | 健康检查，返回 `{"status":"ok"}` |
-| GET | `/content` | Lite 内容载荷：配方注册表 + `version`，按请求从持久层读出 |
+| GET | `/recipes/` | Lite 内容载荷：配方注册表 + `version`，按请求从持久层读出 |
+| GET | `/recipes` | 导出注册表原文，取底稿与核对 |
+| PUT | `/recipes` | 整体替换注册表（身份云 Bearer），先校验后写 |
 | GET | `/datasets` | 数据集列表，返回数组 |
 | POST | `/datasets` | 创建数据集 |
 | GET | `/datasets/{id}` | 数据集详情 |
 | PUT | `/datasets/{id}` | 整体替换数据集 |
 | DELETE | `/datasets/{id}` | 删除数据集 |
 | — | `/projects`、`/tasks` | 同上五个动作 |
-| GET | `/recipe-claims` | 我认领的（身份云凭据） |
-| POST | `/recipe-claims` | 认领一份配方，带本单三个槽位 |
-| GET | `/recipe-claims/{id}` | 单条认领（限本人） |
 
 ## 状态码
 

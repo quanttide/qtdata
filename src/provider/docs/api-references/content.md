@@ -1,6 +1,6 @@
 # 内容下发
 
-`GET /content` 一次下发数据 Lite 需要的全部内容：配方注册表（目录、归属、摘要、状态与六步实做方案同址）。
+`GET /recipes/` 一次下发数据 Lite 需要的全部内容：配方注册表（目录、归属、摘要、状态与六步实做方案同址）。
 
 数据在持久层的 `content/recipes`：开发用 file 驱动（`QTCLOUD…` 同形的 `QTDATA_STORE_*` 配置），生产用 oss 驱动落桶。每次请求现读，改内容 = 改持久层里的那份数据，不发版、不重启，Lite 不用重新部署。
 
@@ -60,14 +60,14 @@
 
 ## 加一条配方
 
-把注册表 JSON 追加一条记录，整份 PUT 回 `/content/recipes`（身份云 Bearer）。服务端先校验后写：整体是 JSON 数组（`null` 不算）、`slug` 非空且不重复、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复；校验不过回 `400`，不落盘。
+把注册表 JSON 追加一条记录，整份 PUT 回 `/recipes`（身份云 Bearer）。服务端先校验后写：整体是 JSON 数组（`null` 不算）、`slug` 非空且不重复、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复；校验不过回 `400`，不落盘。
 
 ```bash
 # 取底稿
-curl -s https://api.quanttide.com/qtdata/content/recipes > recipes.json
+curl -s https://api.quanttide.com/qtdata/recipes > recipes.json
 
 # 写回（token 为身份云登录态），回执 {"count":2,"slugs":["demo-a","demo-b"]}
-curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
+curl -X PUT https://api.quanttide.com/qtdata/recipes \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   --data-binary @recipes.json

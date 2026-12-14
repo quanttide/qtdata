@@ -7,7 +7,8 @@
 | 领域 | 路由 |
 |:-----|:-----|
 | 健康检查 | `GET /healthz` |
-| 内容下发 | `GET /content`（配方注册表 + `version`，按请求从持久层读出） |
+| 内容下发 | `GET /recipes/`（配方注册表 + `version`，按请求从持久层读出） |
+| 内容维护 | `GET /recipes`（导出原文）、`PUT /recipes`（整体替换，身份云 Bearer） |
 | 数据集 | `/datasets`（CRUD，自 `examples/dataset-api` 整合） |
 | 项目 | `/projects`（CRUD，接续 Python 版 Project 能力） |
 | 任务 | `/tasks`（CRUD，接续 Python 版 Task 能力） |

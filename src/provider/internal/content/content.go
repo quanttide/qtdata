@@ -1,7 +1,7 @@
 // Package content 承载对外下发的内容数据（配方注册表）。
 //
 // 内容不是代码，不进二进制：数据放持久层，键为 content/recipes，
-// 由 GET /content 按请求读出并装配成载荷。开发用 file 驱动，生产用 oss 驱动，
+// 由 GET /recipes/ 按请求读出并装配成载荷。开发用 file 驱动，生产用 oss 驱动，
 // 同一套代码；上线一条配方 = 换持久层里的那份数据，不发版、不重启。
 //
 // 历史原因：此包曾用 go:embed 把 recipes.json 打进二进制，改一条配方要发一版 provider，
@@ -27,7 +27,7 @@ const (
 // Lite 按它判断自己能否渲染：版本不认识时页面给提示，不猜字段。
 const ContentVersion = 1
 
-// 配方状态取值。认领只受理 live。
+// 配方状态取值：wip 研发中，live 已上架。
 const (
 	StatusWIP  = "wip"
 	StatusLive = "live"
@@ -119,20 +119,4 @@ func Validate(recipes []byte) ([]Recipe, error) {
 		}
 	}
 	return rows, nil
-}
-
-// LiveSlugs 取 status 为 live 的 slug，按出现顺序。
-// 认领以它为准：wip 的配方在注册表里，但还没上架，不受理认领。
-func LiveSlugs(recipes []byte) ([]string, error) {
-	rows, err := Parse(recipes)
-	if err != nil {
-		return nil, err
 	}
-	slugs := make([]string, 0, len(rows))
-	for _, r := range rows {
-		if r.Status == StatusLive {
-			slugs = append(slugs, r.Slug)
-		}
-	}
-	return slugs, nil
-}

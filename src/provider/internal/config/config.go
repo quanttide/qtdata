@@ -80,7 +80,7 @@ func env(key, legacyKey, def string) string {
 	return def
 }
 
-// AuthBase 身份云基址（qtcloud-auth）。认领人一律回查身份云，客户端不传用户 id。
+// AuthBase 身份云基址（qtcloud-auth）。写入者一律回查身份云，客户端不传用户 id。
 func (c *Config) AuthBase() string {
 	return strings.TrimRight(c.Server.APIBaseURL, "/") + "/qtcloud-auth"
 }

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+
 	"github.com/quanttide/qtdata-provider/internal/content"
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
@@ -25,7 +27,27 @@ func newContentStore(t *testing.T) store.Store {
 	return st
 }
 
-// newContentMux 起内容端点：身份云用假上游（newFakeIdentity，与认领同一套 token 约定）。
+// newFakeIdentity 起假身份云：Bearer good-token 放行，其余一律 401。
+func newFakeIdentity(t *testing.T) *identity.Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/userinfo" {
+			http.NotFound(w, r)
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer good-token" {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":"invalid_token"}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"sub":"sub-1","username":"示例用户"}`))
+	}))
+	t.Cleanup(srv.Close)
+	return identity.New(srv.URL)
+}
+
+// newContentMux 起内容端点：身份云用假上游（newFakeIdentity）。
 func newContentMux(t *testing.T, st store.Store) http.Handler {
 	t.Helper()
 	mux := http.NewServeMux()
@@ -33,10 +55,10 @@ func newContentMux(t *testing.T, st store.Store) http.Handler {
 	return mux
 }
 
-// putRecipes 发一次 PUT /content/recipes；token 为空则不带 Authorization 头。
+// putRecipes 发一次 PUT /recipes；token 为空则不带 Authorization 头。
 func putRecipes(t *testing.T, h http.Handler, body, token string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequest(http.MethodPut, "/content/recipes", strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPut, "/recipes", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	if token != "" {
 		req.Header.Set("Authorization", token)
@@ -54,7 +76,7 @@ func TestContentRoute(t *testing.T) {
 	h := newContentMux(t, st)
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/recipes/", nil))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
@@ -93,7 +115,7 @@ func TestContentRouteMissing(t *testing.T) {
 	h := newContentMux(t, newContentStore(t))
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/recipes/", nil))
 
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Fatalf("status = %d, want 503", rec.Code)
@@ -109,7 +131,7 @@ func TestContentFollowsStore(t *testing.T) {
 	h := newContentMux(t, st)
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/recipes/", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d", rec.Code)
 	}
@@ -118,7 +140,7 @@ func TestContentFollowsStore(t *testing.T) {
 		t.Fatalf("Put: %v", err)
 	}
 	rec = httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/recipes/", nil))
 
 	var payload struct {
 		Recipes []struct {
@@ -152,7 +174,7 @@ func TestContentRecipesExport(t *testing.T) {
 	h := newContentMux(t, st)
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/recipes", nil))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
@@ -166,7 +188,7 @@ func TestContentRecipesExportMissing(t *testing.T) {
 	h := newContentMux(t, newContentStore(t))
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/recipes", nil))
 
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Fatalf("status = %d, want 503", rec.Code)
@@ -189,7 +211,7 @@ func TestContentRecipesReplaceRequiresIdentity(t *testing.T) {
 	}
 
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/recipes", nil))
 	if compactJSON(t, rec.Body.Bytes()) != compactJSON(t, []byte(sampleContent)) {
 		t.Fatalf("被拒的请求不该碰持久层：%s", rec.Body.String())
 	}
@@ -220,13 +242,13 @@ func TestContentRecipesReplace(t *testing.T) {
 	}
 
 	exported := httptest.NewRecorder()
-	h.ServeHTTP(exported, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	h.ServeHTTP(exported, httptest.NewRequest(http.MethodGet, "/recipes", nil))
 	if compactJSON(t, exported.Body.Bytes()) != compactJSON(t, []byte(body)) {
 		t.Fatalf("导出的应是刚写入的那份：\n得到 %s", exported.Body.String())
 	}
 
 	payload := httptest.NewRecorder()
-	h.ServeHTTP(payload, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(payload, httptest.NewRequest(http.MethodGet, "/recipes/", nil))
 	if !strings.Contains(compactJSON(t, payload.Body.Bytes()), `"slug":"demo-b"`) {
 		t.Fatalf("下发载荷没读到新内容：%s", payload.Body.String())
 	}
@@ -256,7 +278,7 @@ func TestContentRecipesReplaceRejectsInvalid(t *testing.T) {
 	}
 
 	exported := httptest.NewRecorder()
-	h.ServeHTTP(exported, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	h.ServeHTTP(exported, httptest.NewRequest(http.MethodGet, "/recipes", nil))
 	if compactJSON(t, exported.Body.Bytes()) != compactJSON(t, []byte(sampleContent)) {
 		t.Fatalf("被拒的请求不该碰持久层：%s", exported.Body.String())
 	}
