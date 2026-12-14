@@ -27,20 +27,23 @@ qtcloud-devops release publish -v docs/v0.1.0-alpha.1  # 文档站上传
 
 ## 上线一条配方
 
-不发版、不重启，只导入数据：
+不发版、不重启，只写数据：整份注册表 PUT 上去，服务端先校验后写，校验不过回 `400` 且不落盘。
 
 ```bash
-# 生产：注册表写进桶
-QTDATA_STORE_DRIVER=oss QTDATA_STORE_PATH=qtdata-provider \
-QTDATA_OSS_ENDPOINT=oss-cn-hangzhou.aliyuncs.com \
-QTDATA_OSS_ACCESS_KEY_ID=... QTDATA_OSS_ACCESS_KEY_SECRET=... \
-go run ./cmd/qtdata-content -file recipes.json
+# 取底稿：导出当前注册表
+curl -s https://api.quanttide.com/qtdata/content/recipes > recipes.json
+
+# 编辑后写回（token 为身份云登录态）
+curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  --data-binary @recipes.json
 
 # 核对持久层里那份
-go run ./cmd/qtdata-content
+curl -s https://api.quanttide.com/qtdata/content/recipes
 ```
 
-导入前先 `-dry-run` 校验：slug 非空且不重复、整体是 JSON 数组。写入后配方站与观测面下一次请求就拿到新内容。
+公网入口依赖网关两支 `/qtdata/content/recipes` 路由（`quanttide-platform` 的 `scripts/api-gateway/deploy.sh`，与 `recipe-claims` 同法透传 `Authorization`）；未注册前用 FC 直连地址。写入的落点由 provider 的持久层配置决定（生产 `QTDATA_STORE_DRIVER=oss`、`QTDATA_STORE_PATH=qtdata-provider`）。
 
 ## 配置
 
@@ -60,4 +63,4 @@ provider 的配置项（文件或环境变量，环境变量优先）：
 
 - provider：`curl https://api.quanttide.com/qtdata/healthz` 回 `{"status":"ok"}`；`/content` 返回 `version:1` 与配方列表
 - 静态站：入口 HTML 返回 200 且 `title` 与本次版本一致；CDN 刷新后重新抓一次
-- 内容：线上的 `recipes` 与桶里那份逐字节一致（`ossutil cp oss://qtdata-provider/content/recipes.json` 后比对）
+- 内容：导出的 `recipes` 与下发载荷一致（`GET /content/recipes` 与 `GET /content` 的 `recipes` 对得上）

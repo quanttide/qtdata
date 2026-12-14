@@ -2,7 +2,7 @@
 
 ## 工作纪律
 
-- **内容数据不进二进制**。配方注册表一类的内容一律放持久层（开发 file 驱动、生产 OSS 桶 `qtdata-provider`），键为 `content/recipes`；用 `cmd/qtdata-content` 导入。禁止用 `go:embed` 把内容打进 provider——内容归数据、代码归代码，改一条配方不该发一版（2026-12-10 用户裁定，原 embed 做法已废弃）。
+- **内容数据不进二进制**。配方注册表一类的内容一律放持久层（开发 file 驱动、生产 OSS 桶 `qtdata-provider`），键为 `content/recipes`；经 `PUT /content/recipes` 导入（身份云 Bearer，服务端先校验后写）。禁止用 `go:embed` 把内容打进 provider——内容归数据、代码归代码，改一条配方不该发一版（2026-12-10 用户裁定，原 embed 做法已废弃）。
 - **测试不用真实数据**。夹具一律用编的假数据，字段形状照契约即可；不拿线上配方、真实客户、真实链接当夹具。
 - **路线图只写 ROADMAP.md**。待办与版本目标写进仓库的 `ROADMAP.md`（根或各 scope 顶层），不写进 `docs/` 文档站——文档站只讲已经成立的东西。
 - **先读 journal**。新会话开始时先看 `.quanttide/journal/` 最近一次记录，了解上下文，避免重复。

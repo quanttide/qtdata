@@ -1,0 +1,9 @@
+# 2026-12-14
+
+## 配方维护从 CLI 改为 API
+
+- 用户裁定走身份云 Bearer（选项 B）：删除 `cmd/qtdata-content`，新增 `GET /content/recipes`（导出底稿与核对）与 `PUT /content/recipes`（整体替换）；写入复用认领那条身份云鉴权链路——`authenticateUser` 从 `RecipeClaimHandler` 方法提为包级函数，认领与内容写入共用
+- 校验下沉 `content.Validate`（JSON 数组、slug 非空唯一、status 只取 wip/live、steps 非空、验收 id 非空且配方内不重复），API 写入与原导入同源；请求体上限 4 MiB，超限 413；校验不过不落盘
+- `go vet ./... && go test ./...` 全绿，文档站 `myst build` 7 页通过；引用 `qtdata-content` 的文档与纪律条目（AGENTS、两份 CONTRIBUTING、dev-guide、deployment、API 参考、lite README、fc.tf 注释）已全部改为 API 口径
+- 关键发现：file 驱动读回会重新排版，导出核对比内容不比字节（oss 驱动逐字节一致）；`docs/` 下 `_build` 是生成物，grep 时要排除
+- 仓外待办：`quanttide-platform/scripts/api-gateway/deploy.sh` 需补 `/qtdata/content/recipes` 的 GET/PUT 两支路由（与 recipe-claims 同法透传 Authorization）；线上要先发 `provider/v0.1.6` 新端点才存在

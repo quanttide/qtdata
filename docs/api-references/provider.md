@@ -7,7 +7,7 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 | 项 | 值 |
 |:---|:---|
 | 基址 | `https://api.quanttide.com/qtdata` |
-| 鉴权 | 读内容匿名；认领要身份云 Bearer token |
+| 鉴权 | 读内容匿名；写内容与认领要身份云 Bearer token |
 | 跨域 | 服务端自己放行浏览器来源，`OPTIONS` 预检返回 204 |
 | 成功响应 | JSON |
 | 失败响应 | `{"error": "..."}` 或 `{"code": "...", "message": "..."}` |
@@ -18,6 +18,8 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 |:-----|:-----|:-----|
 | GET | `/healthz` | 健康检查，回 `{"status":"ok"}` |
 | GET | `/content` | 内容下发：配方注册表 + `version`，见下节 |
+| GET | `/content/recipes` | 导出注册表原文，维护流程取底稿与核对 |
+| PUT | `/content/recipes` | 整体替换注册表（身份云 Bearer），先校验后写 |
 | GET/POST | `/datasets` | 数据集列表 / 新建 |
 | GET/PUT/DELETE | `/datasets/{id}` | 单条数据集 |
 | GET/POST | `/projects` | 项目列表 / 新建 |
@@ -72,6 +74,20 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 
 读不到内容时回 `503`，不返回空列表——内容缺失是故障，不是「零条配方」。
 
+## 内容维护
+
+`PUT /content/recipes` 整体替换注册表，请求体是 JSON 数组本身（与 `GET /content/recipes` 的响应同形），维护流程取底稿、编辑、写回：
+
+```bash
+curl -s https://api.quanttide.com/qtdata/content/recipes > recipes.json
+curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  --data-binary @recipes.json
+```
+
+服务端先校验后写，校验不过回 `400` 且不落盘：整体是 JSON 数组（`null` 不算）、`slug` 非空且不重复、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复。成功回 `200`，回执 `{"count":2,"slugs":["demo-a","demo-b"]}`。写入不发版、不重启，下一次 `GET /content` 即是新内容。
+
 ## 认领记录
 
 ```json
@@ -100,5 +116,6 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 | 400 | 请求体不是合法 JSON；缺必填字段；配方未上架 |
 | 401 | 没带 token，或 token 已失效 |
 | 404 | 记录不存在，或不属于当前用户 |
+| 413 | 注册表请求体超过 4 MiB |
 | 500 | 持久层读写失败 |
 | 503 | 内容读不到（持久层没有这份内容，或对象存储不可达） |

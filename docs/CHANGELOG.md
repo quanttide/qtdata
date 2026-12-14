@@ -2,6 +2,16 @@
 
 文档站的版本记录。每次 `docs/*` tag 对应一次发布，条目按站点内容写。首版走预发布（alpha），稳定后再转正式。
 
+## [Unreleased]
+
+### Added
+
+- 用户指南新增「维护数据配方」页：导出底稿、编辑注册表、写回与核对的完整操作，以及 slug、验收标准 id、状态与内容纪律的编辑约定
+
+### Changed
+
+- 配方维护从 `cmd/qtdata-content` 命令改为 API：`GET /content/recipes` 导出底稿、`PUT /content/recipes` 整体替换，写入走身份云 Bearer，服务端先校验后写
+
 ## [0.1.0-beta.1] - 2026-12-11
 
 ### Changed

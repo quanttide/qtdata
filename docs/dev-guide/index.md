@@ -7,9 +7,8 @@ qtdata 是把数据项目固化为可复用配方的业务仓：provider 下发�
 ```
 src/provider/            – Go 服务端（qtdata-provider）
   cmd/server/            – 装配：config / store / 路由 / 优雅关闭
-  cmd/qtdata-content/    – 内容导入导出（注册表写进持久层）
-  internal/api/          – api（三资源 CRUD + 内容下发 + 认领）
-  internal/content/      – 内容读持久层、装配 version 闸门
+  internal/api/          – api（三资源 CRUD + 内容下发与维护 + 认领）
+  internal/content/      – 内容读写与校验、装配 version 闸门
   internal/store/        – file / oss 两驱动
   internal/model/        – 数据集 / 项目 / 任务 / 认领
 src/lite/                – React 19 + Vite 配方站（匿名可读）
@@ -46,7 +45,7 @@ tests/                   – 端到端测试
 数据不进代码：provider 里没有一条配方的具体内容，不用 `go:embed`，不在代码里常量兜底。完整规矩见 `src/provider/CONTRIBUTING.md`，三条要点：
 
 - 内容只存在持久层（`content/recipes`），按请求现读；读不到回 503，不拿空列表冒充
-- 写入只走 `cmd/qtdata-content`，服务没有写内容的端点
+- 写入只走 `PUT /content/recipes`（身份云 Bearer、服务端先校验后写），没有第二条写路径
 - 测试与文档示例一律 `demo-*` 假数据
 
 ## 前端两端
