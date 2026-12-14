@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:qtdata_studio/app/router.dart';
 import 'package:qtdata_studio/auth/screens/mine_screen.dart';
-import 'package:qtdata_studio/claim/screens/claim_list_screen.dart';
 import 'package:qtdata_studio/recipe/screens/recipe_list_screen.dart';
 
 void main() {
@@ -28,21 +27,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('入口 / 渲染配方目录与三项导航', (tester) async {
+  testWidgets('入口 / 渲染配方目录与导航', (tester) async {
     await pumpAt(tester, '/');
 
     expect(find.byType(RecipeListScreen), findsOneWidget);
     expect(find.text('配方'), findsOneWidget);
-    expect(find.text('认领单'), findsOneWidget);
     expect(find.text('我的'), findsOneWidget);
-  });
-
-  testWidgets('未登录进 /claims 提示并给去登录', (tester) async {
-    await pumpAt(tester, '/claims');
-
-    expect(find.byType(ClaimListScreen), findsOneWidget);
-    expect(find.text('登录后才能读认领记录'), findsOneWidget);
-    expect(find.text('去登录'), findsOneWidget);
   });
 
   testWidgets('未登录进 /mine 显登录表单', (tester) async {
@@ -60,10 +50,10 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('认领单'));
+    await tester.tap(find.text('我的'));
     await tester.pumpAndSettle();
-    expect(router.state.uri.path, '/claims');
-    expect(find.byType(ClaimListScreen), findsOneWidget);
+    expect(router.state.uri.path, '/mine');
+    expect(find.byType(MineScreen), findsOneWidget);
 
     await tester.tap(find.text('配方'));
     await tester.pumpAndSettle();

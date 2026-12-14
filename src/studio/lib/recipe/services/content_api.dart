@@ -1,4 +1,4 @@
-/// 内容服务：`GET /content` 一次拿全，装进内存供各页同步读取。
+/// 内容服务：`GET /recipes/` 一次拿全，装进内存供各页同步读取。
 ///
 /// 与 lite 同一口径——页面不各自请求、不各自兜底；版本不认识时不猜字段。
 library;
@@ -38,7 +38,7 @@ class ContentApi {
 
     final http.Response resp;
     try {
-      resp = await _client.get(Uri.parse('${AppConfig.apiBase}/content'));
+      resp = await _client.get(Uri.parse('${AppConfig.apiBase}/recipes/'));
     } on Exception {
       throw const ContentException('内容服务连不上，请检查网络后重试');
     }

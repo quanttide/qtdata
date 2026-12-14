@@ -1,4 +1,4 @@
-/// 导航骨架：桌面左栏、移动底部栏，三个去处——配方、认领单、我的。
+/// 导航骨架：桌面左栏、移动底部栏——配方、我的。
 ///
 /// 页面内容由路由给（[child]），骨架只管导航与当前高亮。
 library;
@@ -15,13 +15,11 @@ class AppShell extends StatelessWidget {
 
   static const destinations = <(IconData, String, String)>[
     (Icons.menu_book_outlined, '配方', '/'),
-    (Icons.assignment_outlined, '认领单', '/claims'),
     (Icons.person_outline, '我的', '/mine'),
   ];
 
   int get _index {
-    if (location.startsWith('/claims')) return 1;
-    if (location.startsWith('/mine')) return 2;
+    if (location.startsWith('/mine')) return 1;
     return 0;
   }
 

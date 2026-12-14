@@ -125,7 +125,7 @@ class _SignInForm extends StatelessWidget {
                   const SectionHeader(icon: Icons.login, title: '登录'),
                   const SizedBox(height: 8),
                   const Text(
-                    '用量潮账号登录，登录后可看全量认领与自己的那部分。',
+                    '用量潮账号登录，登录后可查看账号信息。',
                     style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                   ),
                   const SizedBox(height: 20),

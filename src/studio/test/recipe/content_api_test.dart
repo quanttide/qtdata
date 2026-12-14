@@ -33,17 +33,20 @@ void main() {
   };
 
   test('版本对得上就装载配方，字段齐全', () async {
+    final seen = <String>[];
     final api = ContentApi(
-      client: MockClient(
-        (request) async => http.Response.bytes(
+      client: MockClient((request) async {
+        seen.add('${request.method} ${request.url.path}');
+        return http.Response.bytes(
           utf8.encode(jsonEncode(payload)),
           200,
           headers: {'content-type': 'application/json'},
-        ),
-      ),
+        );
+      }),
     );
 
     final recipes = await api.load();
+    expect(seen, ['GET /recipes/']);
     expect(recipes, hasLength(1));
     final recipe = api.bySlug('demo-alpha');
     expect(recipe, isNotNull);

@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### 变更
+
+- 内容端点路径改造：`GET /content` 改 `GET /recipes/`（注意结尾斜杠），原 `GET/PUT /content/recipes` 改 `GET/PUT /recipes`；studio 是消费端，取数路径同步为 `GET /recipes/`
+- 认领功能整体移除：`/claims` 路由、认领单页面与读取客户端（`lib/claim/`、`test/claim/`）删除，导航由配方 / 认领单 / 我的 改为配方 / 我的，登录说明文案去掉认领口径
+
 ## [0.1.2] - 2026-12-10
 
 ### 维护
