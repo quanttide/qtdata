@@ -1,5 +1,5 @@
 // 内容闸门：装载 provider 内容期间给骨架，失败给提示与重试——不白屏，也不拿旧数据凑。
-// 只挡内容，不挡登录态：匿名照常浏览，认证仍在 AuthProvider。
+// 只挡内容：匿名照常浏览，不引入登录态。
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { ContentError, hasContent, loadContent, reloadContent } from '../services/content'
 

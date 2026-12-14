@@ -1,4 +1,4 @@
-// 测试夹具：内容是编的假数据，形状照 GET /content 的契约，值一律不取自线上配方。
+// 测试夹具：内容是编的假数据，形状照 GET /recipes/ 的契约，值一律不取自线上配方。
 // 真实链路（provider → lite）由服务端测试与部署后的人工核验覆盖，单测不靠真实数据。
 import type { Content } from '../services/content'
 import type { Recipe } from '../models/recipe'
@@ -28,7 +28,7 @@ const demoBeta: Recipe = {
   goal: '示例目标：第二条配方。',
   steps: ['步骤一：示例'],
   slots: { source: '输入数据源', compute: '计算环境', output: '输出载体' },
-  deployment: { source: '示例站点', compute: '本机', output: '示例 JSON' },
+  // 故意不给 deployment：详情页据此验「字段缺省整段不渲染」
   acceptance: [{ id: 'demo-only', standard: '示例标准', check: '示例判法', evidence: '示例证据' }],
 } as Recipe
 

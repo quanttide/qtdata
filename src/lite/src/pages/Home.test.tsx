@@ -1,52 +1,27 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AuthProvider } from 'react-quanttide-auth'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AppRoutes } from '../App'
 import { resetContentForTest, setContentForTest } from '../services/content'
-import { ClaimProvider } from '../services/claimContext'
 import { recipesFixture } from '../test/content'
 
-// 认领名单与身份都走后端：这里只桩住这两类请求，内容走真实夹具
-function stubFetch(claims: unknown[] = []) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => {
-      const path = String(url)
-      if (path.endsWith('/userinfo')) {
-        return { ok: true, status: 200, json: async () => ({ sub: 'sub-1', username: 'u' }) }
-      }
-      if (path.includes('/recipe-claims')) {
-        return { ok: true, status: 200, json: async () => ({ claims }) }
-      }
-      throw new Error(`未预期的请求：${path}`)
-    }),
-  )
-}
-
+// 内容预置进内存：这些用例不发请求，只看渲染结果
 function renderAt(path: string) {
   return render(
-    <AuthProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <ClaimProvider>
-          <AppRoutes />
-        </ClaimProvider>
-      </MemoryRouter>
-    </AuthProvider>,
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
   )
 }
 
 beforeEach(() => {
-  localStorage.clear()
   resetContentForTest()
   setContentForTest(recipesFixture)
-  stubFetch()
 })
 
 afterEach(() => {
   cleanup()
-  vi.unstubAllGlobals()
 })
 
 describe('数据 recipes lite', () => {
@@ -58,12 +33,17 @@ describe('数据 recipes lite', () => {
     expect(link).toHaveAttribute('href', '/recipes/demo-alpha')
   })
 
-  it('配方详情给出目标、步骤与验收标准', () => {
+  it('配方详情按目标 / 本单接入 / 步骤 / 验收标准四段渲染', () => {
     renderAt('/recipes/demo-alpha')
 
     // 路由键不上页面：访客看的是配方名与所属分组，不是内部 slug
     expect(screen.queryByText('recipes/demo-alpha')).toBeNull()
     expect(screen.getByText('demo-group 示例分组')).toBeInTheDocument()
+
+    // 本单接入取配方里的 deployment，槽位名取 slots
+    const deployment = screen.getByRole('heading', { level: 2, name: '本单接入' }).parentElement!
+    expect(deployment).toHaveTextContent('输入数据源')
+    expect(deployment).toHaveTextContent('示例站点')
 
     // 步骤只数「步骤」那一节：验收标准也是列表，别混在一起数
     expect(screen.getByRole('heading', { level: 2, name: '目标' })).toBeInTheDocument()
@@ -78,12 +58,19 @@ describe('数据 recipes lite', () => {
     expect(acceptance.querySelectorAll('input')).toHaveLength(0)
   })
 
-  it('认领入口不在 lite：未认领时不给表单，也不给按钮', () => {
-    renderAt('/recipes/demo-alpha')
+  it('deployment 缺省时本单接入整段不渲染', () => {
+    renderAt('/recipes/demo-beta')
 
     expect(screen.queryByRole('heading', { level: 2, name: '本单接入' })).toBeNull()
+    expect(screen.getByRole('heading', { level: 2, name: '步骤' })).toBeInTheDocument()
+  })
+
+  it('认领入口不在 lite：详情页不给表单与认领按钮', () => {
+    renderAt('/recipes/demo-alpha')
+
     expect(document.querySelectorAll('form, input')).toHaveLength(0)
     expect(screen.queryByRole('button', { name: /认领/ })).toBeNull()
+    expect(screen.queryByText(/已认领|未认领/)).toBeNull()
   })
 
   it('未知配方回首页', () => {

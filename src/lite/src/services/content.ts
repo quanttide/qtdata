@@ -1,5 +1,5 @@
 // 内容服务：数据 Lite 只留壳，配方（目录、归属、摘要、状态、实做步骤）全部由 qtdata-provider 下发。
-// 一次拿全（GET /content），存在内存里供各页面同步读取——页面不各自请求、不各自兜底。
+// 一次拿全（GET /recipes/），存在内存里供各页面同步读取——页面不各自请求、不各自兜底。
 import type { Recipe } from '../models/recipe'
 
 const API_BASE_URL: string = import.meta.env.VITE_QTDATA_API_BASE_URL ?? 'http://localhost:8000'
@@ -83,7 +83,7 @@ export function loadContent(): Promise<Content> {
     return Promise.resolve(loaded)
   }
   if (!inflight) {
-    inflight = fetch(`${API_BASE_URL}/content`)
+    inflight = fetch(`${API_BASE_URL}/recipes/`)
       .then(async (resp) => {
         if (!resp.ok) {
           throw new ContentError('内容加载失败', resp.status)

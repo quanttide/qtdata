@@ -13,9 +13,13 @@ import {
 import { recipesFixture } from '../test/content'
 
 function stubFetch(response: { ok: boolean; status?: number; json: () => Promise<unknown> }) {
-  const mock = vi.fn(async () => response)
+  const urls: string[] = []
+  const mock = vi.fn(async (url: string) => {
+    urls.push(String(url))
+    return response
+  })
   vi.stubGlobal('fetch', mock)
-  return mock
+  return Object.assign(mock, { urls })
 }
 
 beforeEach(() => {
@@ -29,10 +33,12 @@ afterEach(() => {
 
 describe('内容服务', () => {
   it('装载 provider 载荷后可按 slug 取配方', async () => {
-    stubFetch({ ok: true, status: 200, json: async () => recipesFixture })
+    const mock = stubFetch({ ok: true, status: 200, json: async () => recipesFixture })
 
     const content = await loadContent()
 
+    // 取数路径带尾斜杠：`GET /recipes/`，基址拼接方式不变
+    expect(mock.urls[0]).toMatch(/\/recipes\/$/)
     expect(content.version).toBe(SUPPORTED_CONTENT_VERSION)
     expect(hasContent()).toBe(true)
     expect(allRecipes().map((r) => r.slug)).toEqual(['demo-alpha', 'demo-beta'])

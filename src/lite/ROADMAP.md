@@ -2,7 +2,7 @@
 
 ## 当前状态（2026-12-08）
 
-壳化完成：配方内容全部由 provider 的 `GET /content` 下发（`services/content.ts` + `components/ContentGate.tsx`），页面改函数取数，仓内不再有配方数据文件。首个内容切片已上架并线上运行。
+壳化完成：配方内容全部由 provider 的 `GET /recipes/` 下发（`services/content.ts` + `components/ContentGate.tsx`），页面改函数取数，仓内不再有配方数据文件。首个内容切片已上架并线上运行。
 
 ## 下一步
 

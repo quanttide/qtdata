@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### 变更
+
+- 内容端点路径改造：取数 `GET /content` → `GET /recipes/`（带尾斜杠），基址拼接方式不变；`PUT /content/recipes` → `PUT /recipes`（README 同步）
+- 认领客户端功能整体移除：删 `services/claims.ts`、`claimContext.tsx`、`claimContextValue.ts`、`services/auth.ts` 与「我的」页（`Mine.tsx` 及其测试），App 去掉 `ClaimProvider`、`AuthProvider` 与顶栏「我的」入口，路由删 `/mine`；配方详情去掉「已认领 / 未认领」徽标与按认领状态 gating，「本单接入」改为直接读配方里的 `deployment` 三槽位渲染（槽位名取 `slots`，缺省给通用词），字段缺省时整段不渲染
+
 ## [0.1.7] - 2026-12-14
 
 ### 变更

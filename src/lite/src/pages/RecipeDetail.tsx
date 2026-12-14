@@ -1,19 +1,15 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { getRecipe } from '../services/content'
-import { useClaims } from '../services/claimContextValue'
 
-// 配方详情：槽位与产品分开——槽位固定三个，产品写在「本单接入」；
-// 验收标准带「怎么判」与「留什么证据」，换客户只改本单接入那一段。
-// 认领不在本端做：这里只读认领结果，填写入口在观测面（studio）。
+// 配方详情四段：目标 / 本单接入 / 步骤 / 验收标准，字段缺省时整段不渲染。
+// 本单接入读配方里的 deployment，槽位名取 slots，缺省给通用词——与 studio 同一口径。
 export default function RecipeDetail() {
   const { slug } = useParams()
-  const { claimOf } = useClaims()
-
   const recipe = slug ? getRecipe(slug) : undefined
   if (!recipe) return <Navigate to="/" replace />
 
-  const row = claimOf(recipe.slug)
-  const status = row ? '已认领' : '未认领'
+  const slots = recipe.slots
+  const deployment = recipe.deployment
 
   return (
     <section className="liteCard">
@@ -23,33 +19,29 @@ export default function RecipeDetail() {
       <p className="liteItemTag">{recipe.belongsTo}</p>
       <h1>{recipe.name}</h1>
       <p>{recipe.summary}</p>
-      <div className="liteBadge">{status}</div>
       {recipe.goal && (
         <section className="liteSection">
           <h2>目标</h2>
           <p>{recipe.goal}</p>
         </section>
       )}
-      {recipe.slots && row && (
+      {deployment && (
         <section className="liteSection">
           <h2>本单接入</h2>
           <dl className="liteDeployment">
             <div>
-              <dt>{recipe.slots.source}</dt>
-              <dd>{row.source}</dd>
+              <dt>{slots?.source ?? '来源'}</dt>
+              <dd>{deployment.source}</dd>
             </div>
             <div>
-              <dt>{recipe.slots.compute}</dt>
-              <dd>{row.compute}</dd>
+              <dt>{slots?.compute ?? '算力'}</dt>
+              <dd>{deployment.compute}</dd>
             </div>
             <div>
-              <dt>{recipe.slots.output}</dt>
-              <dd>{row.output}</dd>
+              <dt>{slots?.output ?? '产出'}</dt>
+              <dd>{deployment.output}</dd>
             </div>
           </dl>
-          <p className="liteMarkBy">
-            已认领：{row.org || '未填企业'} · 认领人 {row.username}
-          </p>
         </section>
       )}
       <section className="liteSection">
