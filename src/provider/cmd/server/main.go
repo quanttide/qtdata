@@ -68,12 +68,14 @@ func buildRouter(st store.Store, cfg *config.Config) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", api.Health)
 
-	// 内容：每次请求从持久层读，上线一条配方不发版、不重启
-	api.RegisterContentRoutes(mux, st)
+	auth := identity.New(cfg.AuthBase())
+
+	// 内容：每次请求从持久层读，上线一条配方不发版、不重启；写入走身份云鉴权
+	api.RegisterContentRoutes(mux, st, auth)
 
 	// 领域路由注册点
 	api.RegisterDatasetRoutes(mux, st)
-	claims := api.NewRecipeClaimHandler(st, identity.New(cfg.AuthBase()), api.NewRecipeCatalog(st))
+	claims := api.NewRecipeClaimHandler(st, auth, api.NewRecipeCatalog(st))
 	api.RegisterRecipeClaimRoutes(mux, claims)
 	api.RegisterProjectRoutes(mux, st)
 	api.RegisterTaskRoutes(mux, st)

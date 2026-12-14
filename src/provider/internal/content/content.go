@@ -82,6 +82,45 @@ func Parse(recipes []byte) ([]Recipe, error) {
 	return rows, nil
 }
 
+// Validate 解析并校验一份待写入的注册表：先 Parse，再逐条过写入规矩。
+// 校验不过就不落盘，API 写入与导入以它为准。
+// 规矩：slug 非空且全表不重复、status 只取 wip/live、steps 非空、
+// 验收标准 id 非空且在本条配方内不重复。
+func Validate(recipes []byte) ([]Recipe, error) {
+	rows, err := Parse(recipes)
+	if err != nil {
+		return nil, err
+	}
+	seen := make(map[string]bool, len(rows))
+	for _, r := range rows {
+		if r.Slug == "" {
+			return nil, fmt.Errorf("content: 有配方缺 slug")
+		}
+		if seen[r.Slug] {
+			return nil, fmt.Errorf("content: slug 重复: %s", r.Slug)
+		}
+		seen[r.Slug] = true
+
+		if r.Status != StatusWIP && r.Status != StatusLive {
+			return nil, fmt.Errorf("content: %s 的 status 是 %q，只能是 %s 或 %s", r.Slug, r.Status, StatusWIP, StatusLive)
+		}
+		if len(r.Steps) == 0 {
+			return nil, fmt.Errorf("content: %s 缺 steps", r.Slug)
+		}
+		ids := make(map[string]bool, len(r.Acceptance))
+		for _, a := range r.Acceptance {
+			if a.ID == "" {
+				return nil, fmt.Errorf("content: %s 有验收标准缺 id", r.Slug)
+			}
+			if ids[a.ID] {
+				return nil, fmt.Errorf("content: %s 的验收标准 id 重复: %s", r.Slug, a.ID)
+			}
+			ids[a.ID] = true
+		}
+	}
+	return rows, nil
+}
+
 // LiveSlugs 取 status 为 live 的 slug，按出现顺序。
 // 认领以它为准：wip 的配方在注册表里，但还没上架，不受理认领。
 func LiveSlugs(recipes []byte) ([]string, error) {

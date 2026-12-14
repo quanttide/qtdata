@@ -8,8 +8,8 @@
 |----|------|
 | 配方注册表 | 只存在持久层：`content/recipes`（开发 file 驱动、生产 OSS 桶）。键与集合名写在 `internal/content`，内容本身一行都不在仓里 |
 | 读取 | 一律走 `store.Store`，按请求现读；读不到回 503 或报错，**不许拿空列表、空对象冒充「零条」** |
-| 写入 | 只走 `cmd/qtdata-content`（导入 / 导出 / `-dry-run` 校验），服务本身没有写内容的端点 |
-| 上线一条配方 | 改持久层那份数据、导入一次，**不发版、不重启**。发版只跟代码走 |
+| 写入 | 只走 `PUT /content/recipes`（身份云 Bearer、`content.Validate` 先校验后写），没有第二条写路径 |
+| 上线一条配方 | 把整份注册表 PUT 上去一次，**不发版、不重启**。发版只跟代码走 |
 | 测试 | 一律编造的假数据（`demo-*`），形状照契约即可；不拿线上配方、真实客户、真实链接当夹具 |
 | 文档示例 | 同样不带真实数据；要举形状就写 `demo-alpha` 这类 |
 
@@ -42,12 +42,14 @@
 
 ```bash
 go vet ./... && go test ./...                  # 门禁
-go run ./cmd/qtdata-content -file reg.json -dry-run   # 校验注册表
-go run ./cmd/qtdata-content -file reg.json      # 导入持久层
-go run ./cmd/qtdata-content                     # 导出持久层那份，核对用
+curl -s https://api.quanttide.com/qtdata/content/recipes   # 导出注册表，取底稿与核对用
+curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  --data-binary @recipes.json                  # 整体替换，服务端先校验后写
 ```
 
-生产导入要给持久层配置：`QTDATA_STORE_DRIVER=oss`、`QTDATA_STORE_PATH=<桶>`、`QTDATA_OSS_ENDPOINT`、`QTDATA_OSS_ACCESS_KEY_ID`、`QTDATA_OSS_ACCESS_KEY_SECRET`。
+写入的落点由部署环境的持久层配置决定：生产 `QTDATA_STORE_DRIVER=oss`、`QTDATA_STORE_PATH=<桶>`、`QTDATA_OSS_ENDPOINT`、`QTDATA_OSS_ACCESS_KEY_ID`、`QTDATA_OSS_ACCESS_KEY_SECRET`。
 
 ## 其余约定
 

@@ -1,9 +1,11 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/quanttide/qtdata-provider/internal/content"
@@ -23,17 +25,36 @@ func newContentStore(t *testing.T) store.Store {
 	return st
 }
 
+// newContentMux 起内容端点：身份云用假上游（newFakeIdentity，与认领同一套 token 约定）。
+func newContentMux(t *testing.T, st store.Store) http.Handler {
+	t.Helper()
+	mux := http.NewServeMux()
+	RegisterContentRoutes(mux, st, newFakeIdentity(t))
+	return mux
+}
+
+// putRecipes 发一次 PUT /content/recipes；token 为空则不带 Authorization 头。
+func putRecipes(t *testing.T, h http.Handler, body, token string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodPut, "/content/recipes", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	if token != "" {
+		req.Header.Set("Authorization", token)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec
+}
+
 func TestContentRoute(t *testing.T) {
 	st := newContentStore(t)
 	if err := st.Put(content.Collection, content.RecipesID, []byte(sampleContent)); err != nil {
 		t.Fatalf("Put: %v", err)
 	}
-
-	mux := http.NewServeMux()
-	RegisterContentRoutes(mux, st)
+	h := newContentMux(t, st)
 
 	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
@@ -69,11 +90,10 @@ func TestContentRoute(t *testing.T) {
 
 // 持久层没有内容时回 503，不拿空列表冒充「零条配方」。
 func TestContentRouteMissing(t *testing.T) {
-	mux := http.NewServeMux()
-	RegisterContentRoutes(mux, newContentStore(t))
+	h := newContentMux(t, newContentStore(t))
 
 	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
 
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Fatalf("status = %d, want 503", rec.Code)
@@ -86,11 +106,10 @@ func TestContentFollowsStore(t *testing.T) {
 	if err := st.Put(content.Collection, content.RecipesID, []byte(`[{"slug":"demo-a","status":"live","steps":["x"]}]`)); err != nil {
 		t.Fatalf("Put: %v", err)
 	}
-	mux := http.NewServeMux()
-	RegisterContentRoutes(mux, st)
+	h := newContentMux(t, st)
 
 	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d", rec.Code)
 	}
@@ -99,7 +118,7 @@ func TestContentFollowsStore(t *testing.T) {
 		t.Fatalf("Put: %v", err)
 	}
 	rec = httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content", nil))
 
 	var payload struct {
 		Recipes []struct {
@@ -111,5 +130,145 @@ func TestContentFollowsStore(t *testing.T) {
 	}
 	if len(payload.Recipes) != 2 {
 		t.Fatalf("新加的配方没读到：%+v", payload.Recipes)
+	}
+}
+
+// compactJSON 压掉空白再比：file 驱动读回会重新排版，比的是内容不是字节。
+func compactJSON(t *testing.T, raw []byte) string {
+	t.Helper()
+	var buf bytes.Buffer
+	if err := json.Compact(&buf, raw); err != nil {
+		t.Fatalf("不是合法 JSON: %v", err)
+	}
+	return buf.String()
+}
+
+// 导出的应是持久层里那份内容：取底稿、做核对都靠它。
+func TestContentRecipesExport(t *testing.T) {
+	st := newContentStore(t)
+	if err := st.Put(content.Collection, content.RecipesID, []byte(sampleContent)); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+	h := newContentMux(t, st)
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if compactJSON(t, rec.Body.Bytes()) != compactJSON(t, []byte(sampleContent)) {
+		t.Fatalf("导出的不是持久层那份：\n得到 %s", rec.Body.String())
+	}
+}
+
+func TestContentRecipesExportMissing(t *testing.T) {
+	h := newContentMux(t, newContentStore(t))
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503", rec.Code)
+	}
+}
+
+// 写入要身份云 Bearer：没 token、假 token 一律 401，注册表不动。
+func TestContentRecipesReplaceRequiresIdentity(t *testing.T) {
+	st := newContentStore(t)
+	if err := st.Put(content.Collection, content.RecipesID, []byte(sampleContent)); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+	h := newContentMux(t, st)
+
+	for name, token := range map[string]string{"没带 token": "", "假 token": "Bearer bad-token"} {
+		rec := putRecipes(t, h, `[{"slug":"demo-b","status":"live","steps":["x"]}]`, token)
+		if rec.Code != http.StatusUnauthorized {
+			t.Errorf("%s 应 401，实得 %d: %s", name, rec.Code, rec.Body.String())
+		}
+	}
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	if compactJSON(t, rec.Body.Bytes()) != compactJSON(t, []byte(sampleContent)) {
+		t.Fatalf("被拒的请求不该碰持久层：%s", rec.Body.String())
+	}
+}
+
+// 整体替换：写进去后导出与下发立刻是新内容，不发版、不重启。
+func TestContentRecipesReplace(t *testing.T) {
+	st := newContentStore(t)
+	if err := st.Put(content.Collection, content.RecipesID, []byte(sampleContent)); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+	h := newContentMux(t, st)
+
+	body := `[{"slug":"demo-b","name":"示例配方 B","status":"live","steps":["步骤一：示例"]}]`
+	rec := putRecipes(t, h, body, "Bearer good-token")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d: %s", rec.Code, rec.Body.String())
+	}
+	var done struct {
+		Count int      `json:"count"`
+		Slugs []string `json:"slugs"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &done); err != nil {
+		t.Fatalf("响应不是合法 JSON: %v", err)
+	}
+	if done.Count != 1 || len(done.Slugs) != 1 || done.Slugs[0] != "demo-b" {
+		t.Fatalf("回执应报写入了几条：%+v", done)
+	}
+
+	exported := httptest.NewRecorder()
+	h.ServeHTTP(exported, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	if compactJSON(t, exported.Body.Bytes()) != compactJSON(t, []byte(body)) {
+		t.Fatalf("导出的应是刚写入的那份：\n得到 %s", exported.Body.String())
+	}
+
+	payload := httptest.NewRecorder()
+	h.ServeHTTP(payload, httptest.NewRequest(http.MethodGet, "/content", nil))
+	if !strings.Contains(compactJSON(t, payload.Body.Bytes()), `"slug":"demo-b"`) {
+		t.Fatalf("下发载荷没读到新内容：%s", payload.Body.String())
+	}
+}
+
+// 校验在写入之前：拒绝的请求不碰持久层，错误要说清是哪条配方。
+func TestContentRecipesReplaceRejectsInvalid(t *testing.T) {
+	st := newContentStore(t)
+	if err := st.Put(content.Collection, content.RecipesID, []byte(sampleContent)); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+	h := newContentMux(t, st)
+
+	cases := map[string]string{
+		"不是数组":    `null`,
+		"缺 slug":   `[{"status":"live","steps":["x"]}]`,
+		"slug 重复":  `[{"slug":"demo-a","status":"live","steps":["x"]},{"slug":"demo-a","status":"wip","steps":["y"]}]`,
+		"status 不合法": `[{"slug":"demo-a","status":"draft","steps":["x"]}]`,
+		"缺 steps":   `[{"slug":"demo-a","status":"live"}]`,
+		"验收 id 重复": `[{"slug":"demo-a","status":"live","steps":["x"],"acceptance":[{"id":"a"},{"id":"a"}]}]`,
+	}
+	for name, body := range cases {
+		rec := putRecipes(t, h, body, "Bearer good-token")
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("%s 应 400，实得 %d: %s", name, rec.Code, rec.Body.String())
+		}
+	}
+
+	exported := httptest.NewRecorder()
+	h.ServeHTTP(exported, httptest.NewRequest(http.MethodGet, "/content/recipes", nil))
+	if compactJSON(t, exported.Body.Bytes()) != compactJSON(t, []byte(sampleContent)) {
+		t.Fatalf("被拒的请求不该碰持久层：%s", exported.Body.String())
+	}
+}
+
+// 注册表请求体有上限：超限按 413 拒，不无限制读入内存。
+func TestContentRecipesReplaceBodyTooLarge(t *testing.T) {
+	h := newContentMux(t, newContentStore(t))
+
+	body := strings.Repeat(" ", maxContentBytes+1)
+	rec := putRecipes(t, h, body, "Bearer good-token")
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status = %d, want 413", rec.Code)
 	}
 }

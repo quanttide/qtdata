@@ -60,17 +60,17 @@
 
 ## 加一条配方
 
-把注册表 JSON 追加一条记录（`slug` 唯一、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复），用 `cmd/qtdata-content` 写进持久层。导入前先 `-dry-run`，校验不过一律拒写：
+把注册表 JSON 追加一条记录，整份 PUT 回 `/content/recipes`（身份云 Bearer）。服务端先校验后写：整体是 JSON 数组（`null` 不算）、`slug` 非空且不重复、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复；校验不过回 `400`，不落盘。
 
 ```bash
-# 本机 file 驱动
-go run ./cmd/qtdata-content -file recipes.json
+# 取底稿
+curl -s https://api.quanttide.com/qtdata/content/recipes > recipes.json
 
-# 生产：写进 OSS 桶（凭据走 QTDATA_OSS_*）
-QTDATA_STORE_DRIVER=oss QTDATA_STORE_PATH=qtdata-provider go run ./cmd/qtdata-content -file recipes.json
-
-# 核对持久层里那份
-go run ./cmd/qtdata-content
+# 写回（token 为身份云登录态），回执 {"count":2,"slugs":["demo-a","demo-b"]}
+curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  --data-binary @recipes.json
 ```
 
 不发版、不重启 provider，Lite 下一次请求就能读到。

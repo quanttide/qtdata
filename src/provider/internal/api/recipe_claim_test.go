@@ -21,11 +21,11 @@ func newRecipeServer(t *testing.T) http.Handler {
 	return h
 }
 
-// newRecipeServerWithStore 同上，另给 store——跨 owner 的用例要直接写库造数据。
-func newRecipeServerWithStore(t *testing.T) (http.Handler, store.Store) {
+// newFakeIdentity 起假身份云：Bearer good-token 放行，其余一律 401。
+// 认领与内容写入的鉴权测试共用这一套 token 约定。
+func newFakeIdentity(t *testing.T) *identity.Client {
 	t.Helper()
-
-	auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/userinfo" {
 			http.NotFound(w, r)
 			return
@@ -38,7 +38,15 @@ func newRecipeServerWithStore(t *testing.T) (http.Handler, store.Store) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"sub":"sub-1","username":"数据负责人"}`))
 	}))
-	t.Cleanup(auth.Close)
+	t.Cleanup(srv.Close)
+	return identity.New(srv.URL)
+}
+
+// newRecipeServerWithStore 同上，另给 store——跨 owner 的用例要直接写库造数据。
+func newRecipeServerWithStore(t *testing.T) (http.Handler, store.Store) {
+	t.Helper()
+
+	auth := newFakeIdentity(t)
 
 	st, err := store.New(store.Config{Driver: "file", Path: t.TempDir()})
 	if err != nil {
@@ -49,7 +57,7 @@ func newRecipeServerWithStore(t *testing.T) (http.Handler, store.Store) {
 	catalog := func(slug string) bool { return slug == "demo-alpha" }
 
 	mux := http.NewServeMux()
-	RegisterRecipeClaimRoutes(mux, NewRecipeClaimHandler(st, identity.New(auth.URL), catalog))
+	RegisterRecipeClaimRoutes(mux, NewRecipeClaimHandler(st, auth, catalog))
 	return mux, st
 }
 

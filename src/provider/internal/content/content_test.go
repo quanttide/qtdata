@@ -56,6 +56,34 @@ func TestParseRejectsNonArray(t *testing.T) {
 }
 
 // 认领只看 live：wip 在注册表里但不算上架。
+func TestValidate(t *testing.T) {
+	rows, err := Validate([]byte(sample))
+	if err != nil {
+		t.Fatalf("Validate: %v", err)
+	}
+	if len(rows) != 2 || rows[0].Slug != "demo-a" {
+		t.Fatalf("rows = %+v", rows)
+	}
+}
+
+// 写入规矩逐条拒：校验不过就不落盘，错误要能定位到是哪条配方。
+func TestValidateRejects(t *testing.T) {
+	cases := map[string]string{
+		"不是数组":   `null`,
+		"缺 slug":  `[{"status":"live","steps":["x"]}]`,
+		"slug 重复": `[{"slug":"demo-a","status":"live","steps":["x"]},{"slug":"demo-a","status":"wip","steps":["y"]}]`,
+		"status 不合法": `[{"slug":"demo-a","status":"draft","steps":["x"]}]`,
+		"缺 steps":  `[{"slug":"demo-a","status":"live"}]`,
+		"验收缺 id":  `[{"slug":"demo-a","status":"live","steps":["x"],"acceptance":[{"standard":"判定句"}]}]`,
+		"验收 id 重复": `[{"slug":"demo-a","status":"live","steps":["x"],"acceptance":[{"id":"a"},{"id":"a"}]}]`,
+	}
+	for name, in := range cases {
+		if _, err := Validate([]byte(in)); err == nil {
+			t.Errorf("%s 应报错", name)
+		}
+	}
+}
+
 func TestLiveSlugs(t *testing.T) {
 	slugs, err := LiveSlugs([]byte(sample))
 	if err != nil {

@@ -85,7 +85,7 @@ type claimListResponse struct {
 }
 
 func (h *RecipeClaimHandler) create(w http.ResponseWriter, r *http.Request) {
-	user, ok := h.authenticateUser(w, r)
+	user, ok := authenticateUser(w, r, h.Auth)
 	if !ok {
 		return
 	}
@@ -131,7 +131,7 @@ func (h *RecipeClaimHandler) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *RecipeClaimHandler) listMine(w http.ResponseWriter, r *http.Request) {
-	user, ok := h.authenticateUser(w, r)
+	user, ok := authenticateUser(w, r, h.Auth)
 	if !ok {
 		return
 	}
@@ -153,7 +153,7 @@ func (h *RecipeClaimHandler) listMine(w http.ResponseWriter, r *http.Request) {
 // 未登录一律 401，不会公开；暂不区分角色——身份云 userinfo 没有角色字段，
 // 角色口径定了再收，不自造 admin 语义。
 func (h *RecipeClaimHandler) listAll(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.authenticateUser(w, r); !ok {
+	if _, ok := authenticateUser(w, r, h.Auth); !ok {
 		return
 	}
 	claims, err := h.loadClaims()
@@ -170,7 +170,7 @@ func (h *RecipeClaimHandler) get(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	user, ok := h.authenticateUser(w, r)
+	user, ok := authenticateUser(w, r, h.Auth)
 	if !ok {
 		return
 	}
@@ -211,8 +211,9 @@ func (h *RecipeClaimHandler) loadClaim(w http.ResponseWriter, id string) (*model
 }
 
 // authenticateUser 回查身份云取账号；上游故障按上游故障报，不自行放行。
-func (h *RecipeClaimHandler) authenticateUser(w http.ResponseWriter, r *http.Request) (identity.User, bool) {
-	user, err := h.Auth.UserInfo(r.Context(), r.Header.Get("Authorization"))
+// 认领与内容写入共用这条链路。
+func authenticateUser(w http.ResponseWriter, r *http.Request, auth *identity.Client) (identity.User, bool) {
+	user, err := auth.UserInfo(r.Context(), r.Header.Get("Authorization"))
 	if err != nil {
 		switch {
 		case errors.Is(err, identity.ErrUnauthorized),

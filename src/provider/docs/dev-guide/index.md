@@ -64,7 +64,7 @@ src/provider/
 
 ## 服务边界
 
-本服务做两类事：一类是资源存取，另一类是内容下发。资源存取管三件事的持久化：数据集、项目、任务。内容下发（`GET /content`）同样走 store：`internal/content` 按请求读 `content/recipes`，装配成带 `version` 的载荷；写由 `cmd/qtdata-content` 做，服务本身无写端点。数据在持久层，改内容不发版。
+本服务做两类事：一类是资源存取，另一类是内容下发。资源存取管三件事的持久化：数据集、项目、任务。内容下发（`GET /content`）同样走 store：`internal/content` 按请求读 `content/recipes`，装配成带 `version` 的载荷；写由 `PUT /content/recipes` 做（身份云 Bearer、先校验后写），没有第二条写路径。数据在持久层，改内容不发版。
 
 数据处理的流程语义不在这里。`data/roadmap/qtcloud-data/spec.md` 把流程分两层——`blueprint.steps`（流程规格，设计态）与 `pipeline.states`（可执行状态机，实现态）——两层都在 CLI 侧：`src/cli/src/stage/design.rs`、`stage/implement.rs` 生成与投影，`stage/process.rs` 消费 `pipeline.states` 在本地跑状态机。所以"流程状态流转与进度追踪"由 CLI 的 `process` 命令承担，不是本服务的端点。
 

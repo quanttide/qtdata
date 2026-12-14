@@ -6,12 +6,17 @@
 
 - **认领只看 `status`**：`NewRecipeCatalog` 之前只比对 slug 存在，`wip` 的配方也能被认领；改为 `content.LiveSlugs`，只认 `status` 为 `live` 的配方（`wip` 在注册表里但未上架）
 - **`null` 不再当注册表**：`content.Parse` 要求首字符是 `[`，`null` 与 `{}` 一律报错。`GET /content` 遇到这种数据回 `503`，不再下发 `recipes: null`
-- **导入校验补齐**：`cmd/qtdata-content` 在 JSON 数组与 slug 唯一之外，新校验 `status` 只取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复
+- **导入校验补齐**：写入校验在 JSON 数组与 slug 唯一之外，新校验 `status` 只取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复（`content.Validate`，API 写入与导入同源）
 - **oss 驱动缺凭据当场报错**：`QTDATA_OSS_ACCESS_KEY_ID` / `..._SECRET` 为空时拒绝建 client，不再等到首次读写才失败
 
 ### 变更
 
 - API 参考的内容载荷示例改用 `demo-*` 编造值，原先抄自线上真配方；删掉「启动时装配好就固定、要换内容就发新版本」这段 go:embed 时代的旧结论
+- `cmd/qtdata-content` 下线：导入 / 导出 / 校验改为经 API 完成；`RegisterContentRoutes` 增加 auth 参数，认领与内容写入共用身份云鉴权链路
+
+### 新增
+
+- `GET /content/recipes` 导出注册表原文（取底稿与核对），`PUT /content/recipes` 整体替换：身份云 Bearer 鉴权，`content.Validate` 先校验后写、不过不落盘，回执 `{"count","slugs"}`；请求体上限 4 MiB，超限 413
 
 ## [0.1.5] - 2026-12-10
 
