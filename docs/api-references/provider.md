@@ -1,39 +1,37 @@
 # 数据接口
 
-qtdata 的接口做两件事：读配方内容、记认领。请求与响应都是 JSON。
+qtdata 的接口做两件事：读配方内容、维护配方。请求与响应都是 JSON。
 
 ## 基址与约定
 
 | 项 | 值 |
 |:---|:---|
 | 基址 | `https://api.quanttide.com/qtdata` |
-| 鉴权 | 读内容匿名；写内容与认领要身份云 Bearer token |
-| 跨域 | 服务端自己放行浏览器来源，`OPTIONS` 预检返回 204 |
+| 鉴权 | 读内容匿名；写内容要身份云 Bearer token |
+| 跨域 | 浏览器可直连：`OPTIONS` 预检由网关应答回 `200`，放行 `Authorization` 与各方法 |
 | 成功响应 | JSON |
-| 失败响应 | `{"error": "..."}` 或 `{"code": "...", "message": "..."}` |
+| 失败响应 | `{"error": "..."}`（内容端点）或 `{"error": {"code": "...", "message": "..."}}`（其余端点） |
 
 ## 端点
 
 | 方法 | 路径 | 说明 |
 |:-----|:-----|:-----|
 | GET | `/healthz` | 健康检查，回 `{"status":"ok"}` |
-| GET | `/content` | 内容下发：配方注册表 + `version`，见下节 |
-| GET | `/content/recipes` | 导出注册表原文，维护流程取底稿与核对 |
-| PUT | `/content/recipes` | 整体替换注册表（身份云 Bearer），先校验后写 |
+| GET | `/recipes/` | 内容下发：配方注册表 + `version`，见下节 |
+| GET | `/recipes` | 导出注册表原文，维护流程取底稿与核对 |
+| PUT | `/recipes` | 整体替换注册表（身份云 Bearer），先校验后写 |
 | GET/POST | `/datasets` | 数据集列表 / 新建 |
 | GET/PUT/DELETE | `/datasets/{id}` | 单条数据集 |
 | GET/POST | `/projects` | 项目列表 / 新建 |
 | GET/PUT/DELETE | `/projects/{id}` | 单个项目 |
 | GET/POST | `/tasks` | 任务列表 / 新建 |
 | GET/PUT/DELETE | `/tasks/{id}` | 单个任务 |
-| POST | `/recipe-claims` | 认领一份配方（身份云 Bearer） |
-| GET | `/recipe-claims` | 我认领的（身份云 Bearer） |
-| GET | `/recipe-claims/all` | 全量认领，观测面的数据源（身份云 Bearer） |
-| GET | `/recipe-claims/{id}` | 单条认领（限本人） |
+
+数据集 / 项目 / 任务的三组 CRUD 未挂网关，只在 FC 直连地址可达（排查用）；表中其余端点都走公网基址。
 
 ## 内容载荷
 
-`GET /content` 一次下发配方站与观测面要的全部内容：
+`GET /recipes/` 一次下发配方站与观测面要的全部内容：
 
 ```json
 {
@@ -64,7 +62,7 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 | `version` | 载荷契约版本，当前 `1`；客户端不认识的版本给提示，不猜字段 |
 | `recipes[].slug` | 配方唯一键，详情路由用它 |
 | `recipes[].belongsTo` | 所属分组，形如 `demo-group 示例分组` |
-| `recipes[].status` | `wip`（研发中）/ `live`（已确认可上架）；认领只受理 `live` |
+| `recipes[].status` | `wip`（研发中）/ `live`（已上架） |
 | `recipes[].goal` | 目标：这条配方交付什么 |
 | `recipes[].steps` | 实做方案，按执行顺序 |
 | `recipes[].slots` | 三个槽位名，方案固定这三个位置 |
@@ -76,46 +74,26 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 
 ## 内容维护
 
-`PUT /content/recipes` 整体替换注册表，请求体是 JSON 数组本身（与 `GET /content/recipes` 的响应同形），维护流程取底稿、编辑、写回：
+`PUT /recipes` 整体替换注册表，请求体是 JSON 数组本身（与 `GET /recipes` 的响应同形），维护流程取底稿、编辑、写回：
 
 ```bash
-curl -s https://api.quanttide.com/qtdata/content/recipes > recipes.json
-curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
+curl -s https://api.quanttide.com/qtdata/recipes > recipes.json
+curl -X PUT https://api.quanttide.com/qtdata/recipes \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   --data-binary @recipes.json
 ```
 
-服务端先校验后写，校验不过回 `400` 且不落盘：整体是 JSON 数组（`null` 不算）、`slug` 非空且不重复、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复。成功回 `200`，回执 `{"count":2,"slugs":["demo-a","demo-b"]}`。写入不发版、不重启，下一次 `GET /content` 即是新内容。
-
-## 认领记录
-
-```json
-{
-  "id": "c-...",
-  "recipe": "demo-alpha",
-  "org": "示例企业",
-  "source": "示例站点的列表页",
-  "compute": "容器",
-  "output": "结构化 JSON",
-  "owner": "sub-1",
-  "username": "认领人",
-  "created_at": "2026-12-10T14:25:34Z"
-}
-```
-
-- `recipe` 必须是内容里 `status` 为 `live` 的 slug，否则 `400`「配方未上架」；`wip` 的配方在注册表里但未上架
-- `org` 与三个槽位取值都必填
-- `owner` / `username` 由服务端按 token 回查身份云，客户端不传用户标识
-- 同一份配方被多家认领时，三条记录各存各的三槽位
+服务端先校验后写，校验不过回 `400` 且不落盘：整体是 JSON 数组（`null` 不算）、`slug` 非空且不重复、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复。成功回 `200`，回执 `{"count":2,"slugs":["demo-a","demo-b"]}`。写入不发版、不重启，下一次 `GET /recipes/` 即是新内容。
 
 ## 错误码
 
 | HTTP | 场景 |
 |:-----|:-----|
-| 400 | 请求体不是合法 JSON；缺必填字段；配方未上架 |
+| 400 | 请求体不合法或校验不过；缺必填字段 |
 | 401 | 没带 token，或 token 已失效 |
-| 404 | 记录不存在，或不属于当前用户 |
+| 404 | 记录不存在 |
 | 413 | 注册表请求体超过 4 MiB |
 | 500 | 持久层读写失败 |
+| 502 | 身份云不可用（写入的上游故障） |
 | 503 | 内容读不到（持久层没有这份内容，或对象存储不可达） |

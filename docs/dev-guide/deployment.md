@@ -31,19 +31,19 @@ qtcloud-devops release publish -v docs/v0.1.0-alpha.1  # 文档站上传
 
 ```bash
 # 取底稿：导出当前注册表
-curl -s https://api.quanttide.com/qtdata/content/recipes > recipes.json
+curl -s https://api.quanttide.com/qtdata/recipes > recipes.json
 
 # 编辑后写回（token 为身份云登录态）
-curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
+curl -X PUT https://api.quanttide.com/qtdata/recipes \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   --data-binary @recipes.json
 
 # 核对持久层里那份
-curl -s https://api.quanttide.com/qtdata/content/recipes
+curl -s https://api.quanttide.com/qtdata/recipes
 ```
 
-公网入口的 `/qtdata/content/recipes` 两支路由由 `quanttide-platform` 的 `scripts/api-gateway/deploy.sh` 维护，与 `recipe-claims` 同法透传 `Authorization`。写入的落点由 provider 的持久层配置决定（生产 `QTDATA_STORE_DRIVER=oss`、`QTDATA_STORE_PATH=qtdata-provider`）。
+公网入口的 `/qtdata/recipes` 两支路由由 `quanttide-platform` 的 `scripts/api-gateway/deploy.sh` 维护，网关统一透传 `Authorization`。写入的落点由 provider 的持久层配置决定（生产 `QTDATA_STORE_DRIVER=oss`、`QTDATA_STORE_PATH=qtdata-provider`）。
 
 ## 配置
 
@@ -61,6 +61,6 @@ provider 的配置项（文件或环境变量，环境变量优先）：
 
 ## 校验部署
 
-- provider：`curl https://api.quanttide.com/qtdata/healthz` 回 `{"status":"ok"}`；`/content` 返回 `version:1` 与配方列表
+- provider：`curl https://api.quanttide.com/qtdata/healthz` 回 `{"status":"ok"}`；`/recipes/` 返回 `version:1` 与配方列表
 - 静态站：入口 HTML 返回 200 且 `title` 与本次版本一致；CDN 刷新后重新抓一次
-- 内容：导出的 `recipes` 与下发载荷一致（`GET /content/recipes` 与 `GET /content` 的 `recipes` 对得上）
+- 内容：导出的 `recipes` 与下发载荷一致（`GET /recipes` 与 `GET /recipes/` 的 `recipes` 对得上）

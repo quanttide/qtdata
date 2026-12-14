@@ -22,7 +22,9 @@
 
 ### Changed
 
-- 配方维护从 `cmd/qtdata-content` 命令改为 API：`GET /content/recipes` 导出底稿、`PUT /content/recipes` 整体替换，写入走身份云 Bearer，服务端先校验后写
+- 配方维护从 `cmd/qtdata-content` 命令改为 API：`GET /recipes` 导出底稿、`PUT /recipes` 整体替换，写入走身份云 Bearer，服务端先校验后写
+- 内容端点路径改造，去掉 `/content` 前缀：`GET /content` → `GET /recipes/`（载荷），`GET/PUT /content/recipes` → `GET/PUT /recipes`；API 参考、用户指南与部署文档同步
+- 删除认领：API 参考去掉 recipe-claims 端点与认领记录一节，用户指南删认领节，开发者指南删认领链路与两端的认领功能描述
 
 ## [0.1.0-beta.1] - 2026-12-11
 
