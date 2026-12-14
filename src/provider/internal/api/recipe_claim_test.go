@@ -9,6 +9,7 @@ import (
 
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 
+	"github.com/quanttide/qtdata-provider/internal/content"
 	"github.com/quanttide/qtdata-provider/internal/model"
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
@@ -214,5 +215,43 @@ func TestAllListSpansOwners(t *testing.T) {
 	rec = call(t, h, http.MethodGet, "/recipe-claims", "", "Bearer good-token")
 	if strings.Contains(rec.Body.String(), "别家企业") {
 		t.Fatalf("我的认领不该混入别人的：%s", rec.Body.String())
+	}
+}
+
+// 上架只看 status：wip 的配方在注册表里，但认领不受理；live 才受理。
+func TestRecipeCatalogOnlyLive(t *testing.T) {
+	st, err := store.New(store.Config{Driver: "file", Path: t.TempDir()})
+	if err != nil {
+		t.Fatalf("store: %v", err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+
+	raw := []byte(`[{"slug":"demo-wip","status":"wip","steps":["x"]},{"slug":"demo-live","status":"live","steps":["x"]}]`)
+	if err := st.Put(content.Collection, content.RecipesID, raw); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+
+	catalog := NewRecipeCatalog(st)
+	if catalog("demo-wip") {
+		t.Error("wip 的配方不该受理认领")
+	}
+	if !catalog("demo-live") {
+		t.Error("live 的配方应受理认领")
+	}
+	if catalog("demo-missing") {
+		t.Error("注册表里没有的 slug 不该受理")
+	}
+}
+
+// 注册表读不到一律不受理，不放宽口径。
+func TestRecipeCatalogWithoutContent(t *testing.T) {
+	st, err := store.New(store.Config{Driver: "file", Path: t.TempDir()})
+	if err != nil {
+		t.Fatalf("store: %v", err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+
+	if NewRecipeCatalog(st)("demo-live") {
+		t.Error("读不到注册表时不该受理任何认领")
 	}
 }

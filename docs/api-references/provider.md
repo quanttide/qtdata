@@ -61,8 +61,8 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 |:-----|:-----|
 | `version` | 载荷契约版本，当前 `1`；客户端不认识的版本给提示，不猜字段 |
 | `recipes[].slug` | 配方唯一键，详情路由用它 |
-| `recipes[].belongsTo` | 所属分组，形如 `market-management 营销管理` |
-| `recipes[].status` | `wip`（研发中）/ `live`（已确认可上架） |
+| `recipes[].belongsTo` | 所属分组，形如 `demo-group 示例分组` |
+| `recipes[].status` | `wip`（研发中）/ `live`（已确认可上架）；认领只受理 `live` |
 | `recipes[].goal` | 目标：这条配方交付什么 |
 | `recipes[].steps` | 实做方案，按执行顺序 |
 | `recipes[].slots` | 三个槽位名，方案固定这三个位置 |
@@ -88,7 +88,7 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 }
 ```
 
-- `recipe` 必须是内容里已上架的 slug，否则 `400`「配方未上架」
+- `recipe` 必须是内容里 `status` 为 `live` 的 slug，否则 `400`「配方未上架」；`wip` 的配方在注册表里但未上架
 - `org` 与三个槽位取值都必填
 - `owner` / `username` 由服务端按 token 回查身份云，客户端不传用户标识
 - 同一份配方被多家认领时，三条记录各存各的三槽位

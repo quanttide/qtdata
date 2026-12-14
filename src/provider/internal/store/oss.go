@@ -26,6 +26,11 @@ func newOSSStore(cfg Config) (*ossStore, error) {
 	if cfg.Path == "" {
 		return nil, fmt.Errorf("store: oss 驱动需要桶名（QTDATA_STORE_PATH）")
 	}
+	// 凭据缺了就当场报错：带着空 AK 建出来的 client 能用，要到第一次读写才失败，
+	// 那时只能看到一个笼统的远程错误。
+	if cfg.AccessKeyID == "" || cfg.AccessKeySecret == "" {
+		return nil, fmt.Errorf("store: oss 驱动需要 QTDATA_OSS_ACCESS_KEY_ID 与 QTDATA_OSS_ACCESS_KEY_SECRET")
+	}
 	opts := []oss.ClientOption{oss.UseCname(false)}
 	client, err := oss.New(cfg.Endpoint, cfg.AccessKeyID, cfg.AccessKeySecret, opts...)
 	if err != nil {

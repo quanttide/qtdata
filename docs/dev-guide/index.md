@@ -30,7 +30,7 @@ tests/                   – 端到端测试
 4. `content.Load` 走 `store.Get("content", "recipes")` 取注册表原文；读不到直接报错，handler 回 503。
 5. `content.Payload` 套上 `version` 返回。
 
-认领（`POST /recipe-claims`）多两步：`middleware` 校验身份云 token，`api.NewRecipeCatalog(st)` 现读注册表确认配方已上架，再落库。
+认领（`POST /recipe-claims`）多两步：`middleware` 校验身份云 token，`api.NewRecipeCatalog(st)` 现读注册表、只认 `status` 为 `live` 的 slug（`wip` 在表里但未上架），再落库。
 
 ## 存储
 

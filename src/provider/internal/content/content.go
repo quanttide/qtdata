@@ -9,6 +9,7 @@
 package content
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -26,6 +27,23 @@ const (
 // Lite 按它判断自己能否渲染：版本不认识时页面给提示，不猜字段。
 const ContentVersion = 1
 
+// 配方状态取值。认领只受理 live。
+const (
+	StatusWIP  = "wip"
+	StatusLive = "live"
+)
+
+// Recipe 是注册表里一条配方中被程序读到的字段：上架判定看 slug 与 status，
+// 导入校验还要看 steps 与验收标准 id。其余字段只随原文流转，不进结构体。
+type Recipe struct {
+	Slug       string   `json:"slug"`
+	Status     string   `json:"status"`
+	Steps      []string `json:"steps"`
+	Acceptance []struct {
+		ID string `json:"id"`
+	} `json:"acceptance"`
+}
+
 // Load 从持久层读取配方注册表原文（JSON 数组）。
 // 读不到就报错，不拿空数组兜底——内容缺失是故障，不是「零条配方」。
 func Load(st store.Store) ([]byte, error) {
@@ -33,9 +51,8 @@ func Load(st store.Store) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("content: 配方注册表读取失败: %w", err)
 	}
-	var rows []json.RawMessage
-	if err := json.Unmarshal(raw, &rows); err != nil {
-		return nil, fmt.Errorf("content: 配方注册表不是 JSON 数组: %w", err)
+	if _, err := Parse(raw); err != nil {
+		return nil, err
 	}
 	return raw, nil
 }
@@ -51,17 +68,32 @@ func Payload(recipes []byte) []byte {
 	return body
 }
 
-// Slugs 从配方注册表原文取出全部 slug，按出现顺序。
-func Slugs(recipes []byte) ([]string, error) {
-	var rows []struct {
-		Slug string `json:"slug"`
+// Parse 解析注册表原文。首字符必须是 '['：null、{} 与空文都不是注册表，
+// 不能因为 json.Unmarshal 不报错就放过——那会把 null 当成「零条配方」下发。
+func Parse(recipes []byte) ([]Recipe, error) {
+	trimmed := bytes.TrimSpace(recipes)
+	if len(trimmed) == 0 || trimmed[0] != '[' {
+		return nil, fmt.Errorf("content: 配方注册表不是 JSON 数组")
 	}
-	if err := json.Unmarshal(recipes, &rows); err != nil {
+	var rows []Recipe
+	if err := json.Unmarshal(trimmed, &rows); err != nil {
 		return nil, fmt.Errorf("content: 配方注册表不是 JSON 数组: %w", err)
+	}
+	return rows, nil
+}
+
+// LiveSlugs 取 status 为 live 的 slug，按出现顺序。
+// 认领以它为准：wip 的配方在注册表里，但还没上架，不受理认领。
+func LiveSlugs(recipes []byte) ([]string, error) {
+	rows, err := Parse(recipes)
+	if err != nil {
+		return nil, err
 	}
 	slugs := make([]string, 0, len(rows))
 	for _, r := range rows {
-		slugs = append(slugs, r.Slug)
+		if r.Status == StatusLive {
+			slugs = append(slugs, r.Slug)
+		}
 	}
 	return slugs, nil
 }

@@ -83,7 +83,7 @@ func TestContentRouteMissing(t *testing.T) {
 // 上线一条配方 = 改持久层数据，已起的服务立刻能读到，不用重启。
 func TestContentFollowsStore(t *testing.T) {
 	st := newContentStore(t)
-	if err := st.Put(content.Collection, content.RecipesID, []byte(`[{"slug":"a","steps":["x"]}]`)); err != nil {
+	if err := st.Put(content.Collection, content.RecipesID, []byte(`[{"slug":"demo-a","status":"live","steps":["x"]}]`)); err != nil {
 		t.Fatalf("Put: %v", err)
 	}
 	mux := http.NewServeMux()
@@ -95,7 +95,7 @@ func TestContentFollowsStore(t *testing.T) {
 		t.Fatalf("status = %d", rec.Code)
 	}
 
-	if err := st.Put(content.Collection, content.RecipesID, []byte(`[{"slug":"a","steps":["x"]},{"slug":"b","steps":["y"]}]`)); err != nil {
+	if err := st.Put(content.Collection, content.RecipesID, []byte(`[{"slug":"demo-a","status":"live","steps":["x"]},{"slug":"demo-b","status":"live","steps":["y"]}]`)); err != nil {
 		t.Fatalf("Put: %v", err)
 	}
 	rec = httptest.NewRecorder()

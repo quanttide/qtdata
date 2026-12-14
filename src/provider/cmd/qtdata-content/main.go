@@ -6,12 +6,14 @@
 //	qtdata-content -file recipes.json -dry-run   # 只校验不写
 //	qtdata-content                              # 从持久层导出到 stdout，核对用
 //
+// 校验：整体是 JSON 数组（null 不算）、slug 非空且不重复、status 只取 wip/live、
+// steps 非空、验收标准 id 非空且每条配方内不重复。
+//
 // 落点由 QTDATA_STORE_DRIVER / QTDATA_STORE_PATH 决定：file 驱动写本地目录，
 // oss 驱动写桶（另需 QTDATA_OSS_ENDPOINT / QTDATA_OSS_ACCESS_KEY_ID / QTDATA_OSS_ACCESS_KEY_SECRET）。
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -49,23 +51,39 @@ func main() {
 	if err != nil {
 		fail("读取 %s 失败: %v", *file, err)
 	}
-	var rows []json.RawMessage
-	if err := json.Unmarshal(raw, &rows); err != nil {
-		fail("%s 不是 JSON 数组: %v", *file, err)
-	}
-	slugs, err := content.Slugs(raw)
+	rows, err := content.Parse(raw)
 	if err != nil {
-		fail("解析 slug 失败: %v", err)
+		fail("%s: %v", *file, err)
 	}
-	seen := make(map[string]bool, len(slugs))
-	for _, s := range slugs {
-		if s == "" {
+
+	seen := make(map[string]bool, len(rows))
+	slugs := make([]string, 0, len(rows))
+	for _, r := range rows {
+		if r.Slug == "" {
 			fail("有配方缺 slug，拒绝写入")
 		}
-		if seen[s] {
-			fail("slug 重复: %s，拒绝写入", s)
+		if seen[r.Slug] {
+			fail("slug 重复: %s，拒绝写入", r.Slug)
 		}
-		seen[s] = true
+		seen[r.Slug] = true
+		slugs = append(slugs, r.Slug)
+
+		if r.Status != content.StatusWIP && r.Status != content.StatusLive {
+			fail("%s 的 status 是 %q，只能是 %s 或 %s", r.Slug, r.Status, content.StatusWIP, content.StatusLive)
+		}
+		if len(r.Steps) == 0 {
+			fail("%s 缺 steps，拒绝写入", r.Slug)
+		}
+		ids := make(map[string]bool, len(r.Acceptance))
+		for _, a := range r.Acceptance {
+			if a.ID == "" {
+				fail("%s 有验收标准缺 id，拒绝写入", r.Slug)
+			}
+			if ids[a.ID] {
+				fail("%s 的验收标准 id 重复: %s", r.Slug, a.ID)
+			}
+			ids[a.ID] = true
+		}
 	}
 
 	fmt.Fprintf(os.Stderr, "驱动 %s，%d 条配方：%v\n", cfg.Store.Driver, len(slugs), slugs)

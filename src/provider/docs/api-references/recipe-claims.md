@@ -9,20 +9,20 @@
 ```json
 {
   "id": "52963340dbc8b90a1ff3eaaafb0c6a31",
-  "recipe": "market-management",
-  "org": "试点企业",
-  "source": "/insights 列表页",
-  "compute": "本机 Node 22",
-  "output": "结构化 JSON 元数据",
-  "owner": "b798b603-ee99-49bf-86dd-3e2147afc7c4",
-  "username": "数据负责人",
-  "created_at": "2026-12-09T10:59:53Z"
+  "recipe": "demo-alpha",
+  "org": "示例企业",
+  "source": "示例站点的列表页",
+  "compute": "示例容器",
+  "output": "示例 JSON",
+  "owner": "sub-1",
+  "username": "认领人",
+  "created_at": "2026-12-10T14:25:34Z"
 }
 ```
 
 | 字段 | 类型 | 必填 | 说明 |
 |:-----|:-----|:-----|:-----|
-| `recipe` | string | 是 | 配方 slug，必须在 `GET /content` 的 `recipes[].slug` 里，未上架回 `400` |
+| `recipe` | string | 是 | 配方 slug，必须是 `GET /content` 里 `status` 为 `live` 的配方，未上架回 `400` |
 | `org` | string | 是 | 认领企业/项目名 |
 | `source` / `compute` / `output` | string | 是 | 本单接入的三个槽位取值，缺一回 `400` |
 | `owner` / `username` | string | 服务端写入 | 认领人，身份云 `/userinfo` 回填，客户端传什么都不采纳 |

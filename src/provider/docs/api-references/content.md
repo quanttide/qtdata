@@ -11,21 +11,21 @@
   "version": 1,
   "recipes": [
     {
-      "slug": "market-management",
-      "name": "获取麦肯锡官网的营销案例",
-      "belongsTo": "market-management 营销管理",
-      "summary": "从麦肯锡官网采集营销案例，沉淀为营销管理的外部对标素材。",
-      "status": "wip",
-      "steps": ["可达性探测：……", "反爬头：……"],
-      "goal": "拿到麦肯锡官网的营销案例清单……",
+      "slug": "demo-alpha",
+      "name": "示例配方甲",
+      "belongsTo": "demo-group 示例分组",
+      "summary": "示例摘要：这份配方只存在于文档里，值一律编造。",
+      "status": "live",
+      "steps": ["示例步骤一：探测数据源可达性", "示例步骤二：按字段映射取数"],
+      "goal": "交付一份编造的数据集，用来演示载荷形状。",
       "slots": { "source": "输入数据源", "compute": "计算环境", "output": "输出载体" },
-      "deployment": { "source": "……", "compute": "……", "output": "……" },
+      "deployment": { "source": "示例来源", "compute": "示例容器", "output": "示例对象键" },
       "acceptance": [
         {
-          "id": "url-intact",
-          "standard": "每条案例的链接与页面上一致，percent-encoded 未被解码或二次编码。",
-          "check": "随机抽 3 条链接，与列表页 HTML 里的 href 逐字比对。",
-          "evidence": "抽样链接的原文与采集结果对照。"
+          "id": "demo-field-complete",
+          "standard": "示例判定句：交付列的每个字段都有值。",
+          "check": "示例检查：对交付文件逐列统计空值数。",
+          "evidence": "示例证据：空值统计结果。"
         }
       ]
     }
@@ -37,7 +37,7 @@
 |:-----|:-----|
 | `version` | 载荷契约版本，当前 `1`。Lite 不认识的版本给提示，不猜字段 |
 | `recipes[].slug` | 详情路由的唯一键（Lite 走 `/recipes/<slug>`） |
-| `recipes[].belongsTo` | 所属打包单元，如 `market-management 营销管理` |
+| `recipes[].belongsTo` | 所属打包单元，如 `demo-group 示例分组` |
 | `recipes[].status` | `wip`（研发中）/ `live` |
 | `recipes[].goal` | 目标：一句话说清这份配方交付什么 |
 | `recipes[].slots` | 三个槽位名（输入数据源 / 计算环境 / 输出载体），方案固定这三个位置 |
@@ -50,8 +50,9 @@
 | 场景 | 状态码 | 响应体 |
 |:-----|:-------|:-------|
 | 正常 | `200` | 上面的载荷，`Content-Type: application/json; charset=utf-8` |
+| 持久层没有注册表，或注册表不是 JSON 数组 | `503` | `{"error":"content unavailable"}` |
 
-内容端点在启动时装配好就固定，运行期不会失败，没有 5xx 分支；要换内容就发新版本。
+每次请求现读持久层，不缓存、不在启动时固化：改完持久层里的那份，下一次请求就是新内容，不发版、不重启。读不到或解析不了回 `503`，不拿空列表冒充「零条配方」。
 
 ## 跨域
 
@@ -59,7 +60,7 @@
 
 ## 加一条配方
 
-把注册表 JSON 追加一条记录（`slug` 唯一、`steps` 非空），用 `cmd/qtdata-content` 写进持久层：
+把注册表 JSON 追加一条记录（`slug` 唯一、`status` 取 `wip`/`live`、`steps` 非空、验收标准 `id` 非空且配方内不重复），用 `cmd/qtdata-content` 写进持久层。导入前先 `-dry-run`，校验不过一律拒写：
 
 ```bash
 # 本机 file 驱动

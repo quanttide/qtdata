@@ -32,9 +32,10 @@ const recipeClaimsCollection = "qtdata/recipe-claims"
 // RecipeCatalog 判断配方是否上架；未上架不受理认领。
 type RecipeCatalog func(slug string) bool
 
-// NewRecipeCatalog 用持久层里的配方注册表构造：只认契约里列出的 slug。
+// NewRecipeCatalog 用持久层里的配方注册表构造：只认 status 为 live 的 slug，
+// wip 的配方在注册表里但未上架，不受理认领。
 // 注册表读不到或解析不了时一律不受理（宁可拒认领，也不放宽口径）——
-// 每次请求现读，上线一条配方不用重启。
+// 每次请求现读，上架一条配方不用重启。
 func NewRecipeCatalog(st store.Store) RecipeCatalog {
 	return func(slug string) bool {
 		raw, err := content.Load(st)
@@ -42,7 +43,7 @@ func NewRecipeCatalog(st store.Store) RecipeCatalog {
 			slog.Error("load recipe catalog failed", "error", err)
 			return false
 		}
-		slugs, err := content.Slugs(raw)
+		slugs, err := content.LiveSlugs(raw)
 		if err != nil {
 			slog.Error("parse recipe catalog failed", "error", err)
 			return false

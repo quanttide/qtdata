@@ -8,7 +8,7 @@ import (
 )
 
 // 测试用假数据：字段形状照契约，值一律是编的，不拿线上配方当夹具。
-const sample = `[{"slug":"demo-a","name":"示例配方 A"},{"slug":"demo-b","name":"示例配方 B"}]`
+const sample = `[{"slug":"demo-a","status":"live","steps":["示例步骤一"]},{"slug":"demo-b","status":"wip","steps":["示例步骤二"]}]`
 
 func newStore(t *testing.T) store.Store {
 	t.Helper()
@@ -36,12 +36,32 @@ func TestPayload(t *testing.T) {
 	}
 }
 
-func TestSlugs(t *testing.T) {
-	slugs, err := Slugs([]byte(sample))
+func TestParse(t *testing.T) {
+	rows, err := Parse([]byte(sample))
 	if err != nil {
-		t.Fatalf("Slugs: %v", err)
+		t.Fatalf("Parse: %v", err)
 	}
-	if len(slugs) != 2 || slugs[0] != "demo-a" || slugs[1] != "demo-b" {
+	if len(rows) != 2 || rows[0].Slug != "demo-a" || rows[1].Slug != "demo-b" {
+		t.Fatalf("rows = %+v", rows)
+	}
+}
+
+// null 与对象都不是注册表：json.Unmarshal 不报错也不能当「零条配方」。
+func TestParseRejectsNonArray(t *testing.T) {
+	for _, in := range []string{"null", "{}", "", "  "} {
+		if _, err := Parse([]byte(in)); err == nil {
+			t.Errorf("输入 %q 应报错", in)
+		}
+	}
+}
+
+// 认领只看 live：wip 在注册表里但不算上架。
+func TestLiveSlugs(t *testing.T) {
+	slugs, err := LiveSlugs([]byte(sample))
+	if err != nil {
+		t.Fatalf("LiveSlugs: %v", err)
+	}
+	if len(slugs) != 1 || slugs[0] != "demo-a" {
 		t.Fatalf("slugs = %v", slugs)
 	}
 }
@@ -62,8 +82,19 @@ func TestLoadFromStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	slugs, err := Slugs(raw)
-	if err != nil || len(slugs) != 2 {
-		t.Fatalf("slugs = %v, err = %v", slugs, err)
+	rows, err := Parse(raw)
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("rows = %v, err = %v", rows, err)
+	}
+}
+
+// 持久层里存成 null 也算内容损坏：Load 要报错，不能把 null 当「零条配方」下发。
+func TestLoadRejectsNull(t *testing.T) {
+	st := newStore(t)
+	if err := st.Put(Collection, RecipesID, []byte(`null`)); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+	if _, err := Load(st); err == nil {
+		t.Fatal("注册表是 null 时 Load 应报错")
 	}
 }
