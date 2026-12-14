@@ -58,6 +58,6 @@ provider 的配置项（文件或环境变量，环境变量优先）：
 
 ## 校验部署
 
-- provider：`curl https://api.quanttide.com/qtdata/health` 回 `{"status":"ok"}`；`/content` 返回 `version:1` 与配方列表
+- provider：`curl https://api.quanttide.com/qtdata/healthz` 回 `{"status":"ok"}`；`/content` 返回 `version:1` 与配方列表
 - 静态站：入口 HTML 返回 200 且 `title` 与本次版本一致；CDN 刷新后重新抓一次
 - 内容：线上的 `recipes` 与桶里那份逐字节一致（`ossutil cp oss://qtdata-provider/content/recipes.json` 后比对）

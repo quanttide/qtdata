@@ -66,7 +66,7 @@ func main() {
 // 内容（/content）与 CRUD 同走 store：开发 file 驱动、生产 oss 驱动，内容不硬编码进二进制。
 func buildRouter(st store.Store, cfg *config.Config) *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", api.Health)
+	mux.HandleFunc("GET /healthz", api.Health)
 
 	// 内容：每次请求从持久层读，上线一条配方不发版、不重启
 	api.RegisterContentRoutes(mux, st)

@@ -6,7 +6,7 @@
 
 | 领域 | 路由 |
 |:-----|:-----|
-| 健康检查 | `GET /health` |
+| 健康检查 | `GET /healthz` |
 | 内容下发 | `GET /content`（配方注册表 + `version`，按请求从持久层读出） |
 | 数据集 | `/datasets`（CRUD，自 `examples/dataset-api` 整合） |
 | 项目 | `/projects`（CRUD，接续 Python 版 Project 能力） |

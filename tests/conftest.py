@@ -29,7 +29,7 @@ def provider_process(provider_url):
     )
     for _ in range(60):
         try:
-            resp = httpx.get(f"{provider_url}/health", timeout=1)
+            resp = httpx.get(f"{provider_url}/healthz", timeout=1)
             if resp.status_code == 200:
                 break
         except httpx.ConnectError:
@@ -38,7 +38,7 @@ def provider_process(provider_url):
     else:
         proc.terminate()
         raise RuntimeError("Provider failed to start within 30s")
-    resp = httpx.get(f"{provider_url}/health")
+    resp = httpx.get(f"{provider_url}/healthz")
     body = resp.json()
     assert body == {"status": "ok"}, f"Unexpected health response: {body}"
     yield proc
@@ -49,7 +49,7 @@ def provider_process(provider_url):
 @pytest.fixture(scope="session")
 def client(provider_url, provider_process):
     with httpx.Client(base_url=provider_url) as c:
-        resp = c.get("/health")
+        resp = c.get("/healthz")
         assert resp.status_code == 200
         assert resp.json() == {"status": "ok"}
         yield c

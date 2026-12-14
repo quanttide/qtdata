@@ -9,9 +9,9 @@ import (
 
 func TestHealth(t *testing.T) {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", Health)
+	mux.HandleFunc("GET /healthz", Health)
 
-	req := httptest.NewRequest("GET", "/health", nil)
+	req := httptest.NewRequest("GET", "/healthz", nil)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 

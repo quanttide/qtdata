@@ -31,7 +31,7 @@ time=... level=INFO msg="listening" addr=:8000
 先探活：
 
 ```bash
-curl -s http://127.0.0.1:8000/health
+curl -s http://127.0.0.1:8000/healthz
 ```
 
 ```json

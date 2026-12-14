@@ -16,7 +16,7 @@ qtdata 的接口做两件事：读配方内容、记认领。请求与响应都�
 
 | 方法 | 路径 | 说明 |
 |:-----|:-----|:-----|
-| GET | `/health` | 健康检查，回 `{"status":"ok"}` |
+| GET | `/healthz` | 健康检查，回 `{"status":"ok"}` |
 | GET | `/content` | 内容下发：配方注册表 + `version`，见下节 |
 | GET/POST | `/datasets` | 数据集列表 / 新建 |
 | GET/PUT/DELETE | `/datasets/{id}` | 单条数据集 |
