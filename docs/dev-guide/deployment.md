@@ -43,7 +43,7 @@ curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
 curl -s https://api.quanttide.com/qtdata/content/recipes
 ```
 
-公网入口依赖网关两支 `/qtdata/content/recipes` 路由（`quanttide-platform` 的 `scripts/api-gateway/deploy.sh`，与 `recipe-claims` 同法透传 `Authorization`）；未注册前用 FC 直连地址。写入的落点由 provider 的持久层配置决定（生产 `QTDATA_STORE_DRIVER=oss`、`QTDATA_STORE_PATH=qtdata-provider`）。
+公网入口的 `/qtdata/content/recipes` 两支路由由 `quanttide-platform` 的 `scripts/api-gateway/deploy.sh` 维护，与 `recipe-claims` 同法透传 `Authorization`。写入的落点由 provider 的持久层配置决定（生产 `QTDATA_STORE_DRIVER=oss`、`QTDATA_STORE_PATH=qtdata-provider`）。
 
 ## 配置
 

@@ -51,4 +51,3 @@ curl -X PUT https://api.quanttide.com/qtdata/content/recipes \
 - 写入只走 `PUT /content/recipes`，没有第二条写路径。读不到回 `503`，不拿空列表冒充“零条配方”。
 - 配方内容不进仓库、不进 provider 二进制（不使用 `go:embed`）：内容归数据、代码归代码，改一条配方不该发一版。
 - 导入生效不需要重新部署配方站或观测面；发版只跟代码走，版本号与发布由用户决定。
-- 公网入口依赖网关注册 `/qtdata/content/recipes` 的 PUT 路由；未注册前用 FC 直连地址写入。
