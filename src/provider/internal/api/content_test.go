@@ -35,13 +35,20 @@ func newFakeIdentity(t *testing.T) *identity.Client {
 			http.NotFound(w, r)
 			return
 		}
-		if r.Header.Get("Authorization") != "Bearer good-token" {
+		switch r.Header.Get("Authorization") {
+		case "Bearer good-token":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"sub":"sub-1","username":"示例用户"}`))
+			return
+		case "Bearer revoked":
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":"token_revoked"}`))
+			return
+		default:
 			w.WriteHeader(http.StatusUnauthorized)
 			_, _ = w.Write([]byte(`{"error":"invalid_token"}`))
 			return
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"sub":"sub-1","username":"示例用户"}`))
 	}))
 	t.Cleanup(srv.Close)
 	return identity.New(srv.URL)
@@ -217,6 +224,30 @@ func TestContentRecipesReplaceRequiresIdentity(t *testing.T) {
 	}
 }
 
+func TestContentRecipesReplaceMapsRevokedToken(t *testing.T) {
+	st := newContentStore(t)
+	h := newContentMux(t, st)
+
+	rec := putRecipes(t, h, `[{"slug":"demo-b","status":"live","steps":["x"]}]`, "Bearer revoked")
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401: %s", rec.Code, rec.Body.String())
+	}
+	var payload struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.Error.Code != "token_revoked" {
+		t.Fatalf("code = %q, want token_revoked", payload.Error.Code)
+	}
+	if got := rec.Header().Get("WWW-Authenticate"); !strings.Contains(got, `error="invalid_token"`) {
+		t.Fatalf("WWW-Authenticate = %q", got)
+	}
+}
+
 // 整体替换：写进去后导出与下发立刻是新内容，不发版、不重启。
 func TestContentRecipesReplace(t *testing.T) {
 	st := newContentStore(t)
@@ -263,12 +294,12 @@ func TestContentRecipesReplaceRejectsInvalid(t *testing.T) {
 	h := newContentMux(t, st)
 
 	cases := map[string]string{
-		"不是数组":    `null`,
-		"缺 slug":   `[{"status":"live","steps":["x"]}]`,
-		"slug 重复":  `[{"slug":"demo-a","status":"live","steps":["x"]},{"slug":"demo-a","status":"wip","steps":["y"]}]`,
+		"不是数组":       `null`,
+		"缺 slug":     `[{"status":"live","steps":["x"]}]`,
+		"slug 重复":    `[{"slug":"demo-a","status":"live","steps":["x"]},{"slug":"demo-a","status":"wip","steps":["y"]}]`,
 		"status 不合法": `[{"slug":"demo-a","status":"draft","steps":["x"]}]`,
-		"缺 steps":   `[{"slug":"demo-a","status":"live"}]`,
-		"验收 id 重复": `[{"slug":"demo-a","status":"live","steps":["x"],"acceptance":[{"id":"a"},{"id":"a"}]}]`,
+		"缺 steps":    `[{"slug":"demo-a","status":"live"}]`,
+		"验收 id 重复":   `[{"slug":"demo-a","status":"live","steps":["x"],"acceptance":[{"id":"a"},{"id":"a"}]}]`,
 	}
 	for name, body := range cases {
 		rec := putRecipes(t, h, body, "Bearer good-token")

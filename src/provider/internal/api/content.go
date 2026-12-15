@@ -48,14 +48,7 @@ func RegisterContentRoutes(mux *http.ServeMux, st store.Store, auth *identity.Cl
 func authenticateUser(w http.ResponseWriter, r *http.Request, auth *identity.Client) (identity.User, bool) {
 	user, err := auth.UserInfo(r.Context(), r.Header.Get("Authorization"))
 	if err != nil {
-		switch {
-		case errors.Is(err, identity.ErrUnauthorized),
-			errors.Is(err, identity.ErrTokenRevoked),
-			errors.Is(err, identity.ErrTokenExpired):
-			WriteError(w, "UNAUTHORIZED", "登录已失效，请重新登录", http.StatusUnauthorized)
-		default:
-			WriteError(w, "IDENTITY_UNAVAILABLE", "身份服务不可用，稍后再试", http.StatusBadGateway)
-		}
+		identity.WriteHTTPError(w, err)
 		return identity.User{}, false
 	}
 	return user, true

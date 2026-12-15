@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"strings"
+
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 
 	"github.com/quanttide/qtdata-provider/internal/store"
 )
@@ -82,5 +83,5 @@ func env(key, legacyKey, def string) string {
 
 // AuthBase 身份云基址（qtcloud-auth）。写入者一律回查身份云，客户端不传用户 id。
 func (c *Config) AuthBase() string {
-	return strings.TrimRight(c.Server.APIBaseURL, "/") + "/qtcloud-auth"
+	return identity.AuthBaseURL(c.Server.APIBaseURL)
 }
